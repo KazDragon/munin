@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include <munin/compass_layout.hpp>
 #include <munin/edit.hpp>
+#include <munin/event_context.hpp>
 #include <munin/grid_layout.hpp>
 #include <munin/scroll_pane.hpp>
 #include <munin/view.hpp>
@@ -80,7 +81,8 @@ TEST(view_composition, centred_padded_rows_preserve_focus_order)
     form->set_size({20, 9});
     form->set_focus();
     EXPECT_EQ(form->get_cursor_position(), terminalpp::point(6, 3));
-    form->event(terminalpp::virtual_key{terminalpp::vk::ht});
+    munin::event_context context;
+    form->event(terminalpp::virtual_key{terminalpp::vk::ht}, context);
     EXPECT_TRUE(b->has_focus());
     EXPECT_EQ(form->get_cursor_position(), terminalpp::point(6, 5));
     form->set_size({8, 3});

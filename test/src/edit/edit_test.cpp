@@ -499,6 +499,7 @@ TEST_F(
     a_new_edit,
     bounded_editor_scrolls_and_requires_explicit_overflow_correction)
 {
+    munin::event_context context;
     auto field = munin::make_edit(4);
     field->set_size({3, 1});
     int changes = 0, accepted = 0;
@@ -513,18 +514,19 @@ TEST_F(
     munin::render_surface surface{cvs};
     field->draw(surface);
     assert_similar_canvas_block({"cd "_ts}, cvs);
-    field->event(terminalpp::virtual_key{terminalpp::vk::bs});
+    field->event(terminalpp::virtual_key{terminalpp::vk::bs}, context);
     EXPECT_TRUE(field->overflowed());
-    field->event(terminalpp::virtual_key{terminalpp::vk::bs});
+    field->event(terminalpp::virtual_key{terminalpp::vk::bs}, context);
     EXPECT_FALSE(field->overflowed());
-    field->event(terminalpp::virtual_key{terminalpp::vk::home});
+    field->event(terminalpp::virtual_key{terminalpp::vk::home}, context);
     field->draw(surface);
     assert_similar_canvas_block({"abc"_ts}, cvs);
     field->event(
         terminalpp::virtual_key{
-            terminalpp::vk::del, {}, 1, terminalpp::control_sequence{}});
+            terminalpp::vk::del, {}, 1, terminalpp::control_sequence{}},
+        context);
     EXPECT_EQ(terminalpp::to_string(field->get_text()), "bcd");
-    field->event(terminalpp::virtual_key{terminalpp::vk::enter});
+    field->event(terminalpp::virtual_key{terminalpp::vk::enter}, context);
     EXPECT_EQ(accepted, 1);
     EXPECT_EQ(changes, 4);
 }
