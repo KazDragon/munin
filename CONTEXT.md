@@ -48,6 +48,12 @@ _Avoid_: Flat global focus flag, single-node-only focus model
 The innermost focused **Component** at the end of the current **Focus Path**.
 _Avoid_: Whole focus path, arbitrary highlighted ancestor
 
+**Single-line editor**:
+A focusable **Component** that owns text editing, the caret and cursor position. A positive input limit enables horizontal scrolling. Input beyond that limit puts the editor in overflow until the excess has been undone or the field cleared. The application decides how to respond to acceptance and overflow.
+
+**Password editor**:
+A **Single-line editor** whose drawing and **Introspection JSON** expose masks and editing metadata. The application can take the secret through a dedicated operation that clears the editor on success. An overflowing password cannot be taken as a truncated value.
+
 ## Relationships
 
 - Every **Automation ID** belongs to exactly one **Component** within the **Component Tree** being inspected
