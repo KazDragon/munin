@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <utility>
 
 namespace munin {
 
@@ -71,11 +72,16 @@ struct line_edit::impl
     // ======================================================================
     void update_cursor_position()
     {
-        cursor_position_ = {
-            std::clamp(
-                caret_position_, 0, std::max(0, self_.get_size().width_ - 1)),
-            0};
-        auto offset = limit_ ? caret_position_ - cursor_position_.x_ : 0;
+        auto const last_column = std::max(0, self_.get_size().width_ - 1);
+        auto const max_offset = std::max(0, get_length() - last_column);
+        // Preserve the visible range while the caret is still inside it.
+        auto const offset = limit_
+                              ? std::clamp(
+                                    offset_,
+                                    std::max(0, caret_position_ - last_column),
+                                    std::min(caret_position_, max_offset))
+                              : 0;
+        cursor_position_ = {std::min(caret_position_ - offset, last_column), 0};
         if (std::exchange(offset_, offset) != offset)
             self_.on_redraw({
                 {{}, self_.get_size()}
@@ -153,6 +159,7 @@ struct line_edit::impl
         self_.on_text_changed();
     }
 
+    // ======================================================================
     // EVENT
     // ======================================================================
     void key_event(terminalpp::virtual_key const &vk)
@@ -347,7 +354,6 @@ terminalpp::string line_edit::value() const
 void line_edit::insert_text(terminalpp::string const &text)
 {
     pimpl_->insert_text(text);
-    on_cursor_position_changed();
 }
 
 // ==========================================================================
@@ -398,9 +404,7 @@ terminalpp::point line_edit::do_get_cursor_position() const
 // ==========================================================================
 void line_edit::do_set_cursor_position(terminalpp::point const &position)
 {
-    // For an edit, setting the cursor position is identical to setting
-    // the caret to the same location.
-    pimpl_->set_caret_position(position.x_);
+    pimpl_->set_caret_position(position.x_ + pimpl_->offset_);
 }
 
 // ==========================================================================
@@ -497,6 +501,7 @@ password_edit::password_edit(std::size_t limit) : line_edit(limit, true)
 }
 terminalpp::string password_edit::take_secret()
 {
+    if (overflowed()) return {};
     auto result = value();
     clear();
     return result;

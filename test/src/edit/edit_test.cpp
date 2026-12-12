@@ -540,3 +540,29 @@ TEST_F(a_new_edit, password_only_releases_plaintext_on_submission)
     EXPECT_EQ(field->get_length(), 0);
     EXPECT_EQ(field->get_caret_position(), 0);
 }
+
+TEST_F(a_new_edit, scrolled_cursor_coordinates_are_relative_to_the_visible_text)
+{
+    auto field = munin::make_edit(6);
+    field->set_size({3, 1});
+    field->insert_text("abcdef");
+    field->set_cursor_position({1, 0});
+    EXPECT_EQ(field->get_caret_position(), 5);
+    EXPECT_EQ(field->get_cursor_position(), terminalpp::point(1, 0));
+    field->set_size({9, 1});
+    EXPECT_EQ(field->get_cursor_position(), terminalpp::point(5, 0));
+    field->set_size({1, 1});
+    EXPECT_EQ(field->get_cursor_position(), terminalpp::point(0, 0));
+}
+TEST_F(a_new_edit, a_password_with_excess_input_cannot_release_a_prefix)
+{
+    auto field = munin::make_password_edit(3);
+    field->insert_text("long");
+    EXPECT_TRUE(field->overflowed());
+    EXPECT_EQ(field->take_secret().size(), 0u);
+    EXPECT_TRUE(field->overflowed());
+    field->clear();
+    EXPECT_FALSE(field->overflowed());
+    field->insert_text("new");
+    EXPECT_EQ(terminalpp::to_string(field->take_secret()), "new");
+}
