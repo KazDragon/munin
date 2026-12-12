@@ -10,11 +10,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    name: ${{ matrix.check }}
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - build_type: Debug
-          - build_type: Release
+          - check: build (Debug)
+            build_type: Debug
+            config: debug
+          - check: build (Release)
+            build_type: Release
+            config: release
+          - check: build-coverage (Debug)
+            build_type: Debug
+            config: coverage
 
     env:
       EXTERNAL_ROOT: ${{ github.workspace }}/.ext
@@ -39,7 +48,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$EXTERNAL_ROOT"
-          cd "${{ runner.workspace }}"
+          cd "$RUNNER_TEMP"
           wget "https://codeload.github.com/KazDragon/terminalpp/tar.gz/refs/heads/${TERMINALPP_REF}" -O terminalpp.tar.gz
           tar -xzf terminalpp.tar.gz
           cmake -S "terminalpp-${TERMINALPP_REF}" -B terminalpp-build \
@@ -51,132 +60,50 @@ jobs:
           cmake --build terminalpp-build --config "$BUILD_TYPE"
           cmake --install terminalpp-build --config "$BUILD_TYPE"
 
-      - name: Create Build Environment
-        run: cmake -E make_directory ${{runner.workspace}}/munin/build
-
       - name: Configure CMake
-        shell: bash
-        working-directory: ${{runner.workspace}}/munin/build
-        run: cmake $GITHUB_WORKSPACE -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake -DCMAKE_PREFIX_PATH=$EXTERNAL_ROOT
-
-      - name: Build
-        shell: bash
-        working-directory: ${{runner.workspace}}/munin/build
-        run: cmake --build . --config $BUILD_TYPE
-
-      - name: Test
-        working-directory: ${{runner.workspace}}/munin/build
-        shell: bash
-        run: ctest -C $BUILD_TYPE || (cat Testing/Temporary/LastTest.log && false)
-
-  build-coverage:
-    runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        include:
-          - build_type: Debug
-
-    env:
-      EXTERNAL_ROOT: ${{ github.workspace }}/.ext
-      BUILD_TYPE: ${{ matrix.build_type }}
-      TERMINALPP_REF: master
-      TERMINALPP_VERSION: "4.0.0"
-
-    steps:
-      - uses: actions/checkout@v2
-        with:
-          fetch-depth: 0
-
-      - name: Setup vcpkg (with binary caching)
-        uses: lukka/run-vcpkg@v11
-        with:
-          runVcpkgInstall: true
-          vcpkgJsonGlob: "${{ github.workspace }}/vcpkg.json"
-          vcpkgDirectory: "${{ github.workspace }}/.vcpkg"
-          vcpkgGitCommitId: "58950f88544e4637524dbd6a01d0317cf4cb77fc"
-
-      - name: Extract branch name
-        shell: bash
-        run: echo "##[set-output name=branch;]$(echo ${GITHUB_REF#refs/heads/})"
-        id: extract_branch
-
-      # Build a cache for LCOV.
-      - name: Cache lcov
-        uses: actions/cache@v4
-        with:
-          path: ~/.lcov
-          key: lcov-cache-${{ steps.extract_branch.outputs.branch }}
-          restore-keys: |
-            lcov-cache-master
-
-      - name: Install LCOV
-        shell: bash
         run: |
-          if [ ! -f "$HOME/.lcov/usr/local/bin/lcov" ]; then
-            mkdir $HOME/.lcov-build || true;
-            cd $HOME/.lcov-build;
-            wget https://github.com/linux-test-project/lcov/releases/download/v1.16/lcov-1.16.tar.gz
-            tar -xzf lcov-1.16.tar.gz;
-            mkdir -p $HOME/.lcov || true;
-            DESTDIR=$HOME/.lcov make -C lcov-1.16/ install;
-          fi
-          echo "##[set-output name=bin;]$(echo $HOME/.lcov/usr/local/bin/lcov)"
-        id: lcov
-
-      - name: Install terminalpp dependency
-        shell: bash
-        run: |
-          mkdir -p "$EXTERNAL_ROOT"
-          cd "${{ runner.workspace }}"
-          wget "https://codeload.github.com/KazDragon/terminalpp/tar.gz/refs/heads/${TERMINALPP_REF}" -O terminalpp.tar.gz
-          tar -xzf terminalpp.tar.gz
-          cmake -S "terminalpp-${TERMINALPP_REF}" -B terminalpp-build \
+          cmake -S . -B build \
             -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
-            -DCMAKE_INSTALL_PREFIX="$EXTERNAL_ROOT" \
             -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
-            -DTERMINALPP_WITH_TESTS=False \
-            -DTERMINALPP_VERSION="$TERMINALPP_VERSION"
-          cmake --build terminalpp-build --config "$BUILD_TYPE"
-          cmake --install terminalpp-build --config "$BUILD_TYPE"
-
-      - name: Create Build Environment
-        run: cmake -E make_directory ${{runner.workspace}}/munin/build
-
-      - name: Configure CMake
-        shell: bash
-        working-directory: ${{runner.workspace}}/munin/build
-        run: cmake $GITHUB_WORKSPACE -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DCMAKE_PREFIX_PATH=$EXTERNAL_ROOT -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake -DMUNIN_COVERAGE=True
+            -DCMAKE_PREFIX_PATH="$EXTERNAL_ROOT" \
+            -DMUNIN_COVERAGE=${{ matrix.config == 'coverage' && 'ON' || 'OFF' }}
 
       - name: Build
-        shell: bash
-        working-directory: ${{runner.workspace}}/munin/build
-        run: cmake --build . --config $BUILD_TYPE
+        run: cmake --build build --config "$BUILD_TYPE"
 
-      - name: Zero test counters
-        shell: bash
-        run: ${{ steps.lcov.outputs.bin }} --gcov-tool=gcov-13 --base-directory ${{runner.workspace}}/munin/build --directory ${{runner.workspace}}/munin/build --zerocounters -q
+      - name: Prepare coverage tools
+        if: matrix.config == 'coverage'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lcov
+          compiler=$(sed -n 's/^CMAKE_CXX_COMPILER:FILEPATH=//p' build/CMakeCache.txt)
+          gcov=$(command -v "gcov-$("$compiler" -dumpversion | cut -d. -f1)")
+          "$compiler" --version
+          "$gcov" --version
+          echo "GCOV=$gcov" >> "$GITHUB_ENV"
+          lcov --gcov-tool "$gcov" --directory build --zerocounters
 
       - name: Test
-        working-directory: ${{runner.workspace}}/munin/build
-        shell: bash
-        run: ctest -C $BUILD_TYPE || (cat Testing/Temporary/LastTest.log && false)
+        run: ctest --test-dir build -C "$BUILD_TYPE" --output-on-failure
 
       - name: Calculate coverage
-        shell: bash
+        if: matrix.config == 'coverage'
         run: |
-          ${{ steps.lcov.outputs.bin }} --gcov-tool=gcov-13 --base-directory ${{runner.workspace}}/munin/build --directory ${{runner.workspace}}/munin/build  --capture --output-file coverage.info;
-          ${{ steps.lcov.outputs.bin }} --gcov-tool=gcov-13 --remove coverage.info '*/test/*' '/usr/*' '*/3party/*' '*/.vcpkg/*' '*/vcpkg_installed/*' '*/.ext/*' --output-file coverage.info;
-          ${{ steps.lcov.outputs.bin }} --gcov-tool=gcov-13 --list coverage.info;
+          lcov --gcov-tool "$GCOV" --directory build --capture \
+            --include "$GITHUB_WORKSPACE/src/*" \
+            --include "$GITHUB_WORKSPACE/include/munin/*" \
+            --output-file coverage.info
+          lcov --list coverage.info
 
       - name: Post coverage to Coveralls
+        if: matrix.config == 'coverage'
         uses: coverallsapp/github-action@master
         with:
           path-to-lcov: coverage.info
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Post coverage to Codacy
-        if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork }}
+        if: matrix.config == 'coverage' && (github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork)
         uses: codacy/codacy-coverage-reporter-action@v1
         with:
           project-token: ${{ secrets.CODACY_PROJECT_TOKEN }}
@@ -189,7 +116,7 @@ jobs:
     if: github.ref == 'refs/heads/master'
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
@@ -198,19 +125,19 @@ jobs:
         run: sudo apt install doxygen
 
       - name: Create Build Environment
-        run: cmake -E make_directory ${{runner.workspace}}/munin/build
+        run: cmake -E make_directory build
 
       - name: Configure CMake
         shell: bash
-        working-directory: ${{runner.workspace}}/munin/build
+        working-directory: build
         run: cmake $GITHUB_WORKSPACE -DMUNIN_DOC_ONLY=True
 
       - name: Build
-        working-directory: ${{runner.workspace}}/munin/build
+        working-directory: build
         shell: bash
         run: cmake --build . --target munin_doc
 
-      - uses: peaceiris/actions-gh-pages@v3
+      - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ${{runner.workspace}}/munin/build/html
+          publish_dir: build/html
