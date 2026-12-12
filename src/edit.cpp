@@ -438,7 +438,7 @@ void line_edit::do_draw(
 // ==========================================================================
 // DO_EVENT
 // ==========================================================================
-void line_edit::do_event(std::any const &ev)
+void line_edit::do_event(std::any const &ev, event_context & /*context*/)
 {
     if (auto const *vk = std::any_cast<terminalpp::virtual_key>(&ev);
         vk != nullptr)

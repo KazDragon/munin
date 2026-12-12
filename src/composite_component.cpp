@@ -54,8 +54,6 @@ composite_component::composite_component()
     content_.on_focus_lost.connect(on_focus_lost);
     content_.on_cursor_state_changed.connect(on_cursor_state_changed);
     content_.on_cursor_position_changed.connect(on_cursor_position_changed);
-    content_.on_cursor_state_changed.connect(on_cursor_state_changed);
-    content_.on_cursor_position_changed.connect(on_cursor_position_changed);
 }
 
 // ==========================================================================
@@ -192,9 +190,10 @@ void composite_component::do_draw(
 // ==========================================================================
 // DO_EVENT
 // ==========================================================================
-void composite_component::do_event(std::any const &event)
+void composite_component::do_event(
+    std::any const &event, event_context &context)
 {
-    content_.event(event);
+    content_.event(event, context);
 }
 
 // ==========================================================================
