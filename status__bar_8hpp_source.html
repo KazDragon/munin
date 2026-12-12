@@ -24,7 +24,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="raven.jpg"/></td>
   <td id="projectalign">
-   <div id="projectname">Munin<span id="projectnumber">&#160;1.0.0.2</span>
+   <div id="projectname">Munin<span id="projectnumber">&#160;1.0.1.1</span>
    </div>
    <div id="projectbrief">A text-based gui component library built on Terminal++</div>
   </td>
@@ -106,39 +106,39 @@ $(function() {
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno"><a class="line" href="classmunin_1_1status__bar.html#a35690eb73a5b1037405685414f71d4a0">   27</a></span>    <a class="code hl_function" href="classmunin_1_1status__bar.html#a35690eb73a5b1037405685414f71d4a0">~status_bar</a>() <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    <span class="comment">//* =====================================================================</span></div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="comment">//* =====================================================================</span></div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classmunin_1_1status__bar.html#a92c366815a6cc9ba25266cbf68489eed">set_message</a>(terminalpp::string <span class="keyword">const</span> &amp;message);</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span> </div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    <span class="comment">//* =====================================================================</span></div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    <span class="comment">//* =====================================================================</span></div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    terminalpp::extent do_get_preferred_size() <span class="keyword">const override</span>;</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <span class="comment">//* =====================================================================</span></div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <span class="comment">//* =====================================================================</span></div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    <span class="keywordtype">void</span> do_draw(<a class="code hl_class" href="classmunin_1_1render__surface.html">render_surface</a> &amp;surface, terminalpp::rectangle <span class="keyword">const</span> &amp;region)</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>        <span class="keyword">const override</span>;</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span> </div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    <span class="comment">//* =====================================================================</span></div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    <span class="comment">//* =====================================================================</span></div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    [[nodiscard]] nlohmann::json do_to_json() <span class="keyword">const override</span>;</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span> </div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    <span class="keyword">struct </span>impl;</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    std::unique_ptr&lt;impl&gt; pimpl_;</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>};</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    <span class="comment">//* =====================================================================</span></div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classmunin_1_1status__bar.html#a92c366815a6cc9ba25266cbf68489eed">set_message</a>(terminalpp::string <span class="keyword">const</span> &amp;message);</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span> </div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    <span class="comment">//* =====================================================================</span></div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    <span class="comment">//* =====================================================================</span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    terminalpp::extent do_get_preferred_size() <span class="keyword">const override</span>;</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span> </div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <span class="comment">//* =====================================================================</span></div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    <span class="comment">//* =====================================================================</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    <span class="keywordtype">void</span> do_draw(<a class="code hl_class" href="classmunin_1_1render__surface.html">render_surface</a> &amp;surface, terminalpp::rectangle <span class="keyword">const</span> &amp;region)</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>        <span class="keyword">const override</span>;</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span> </div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    <span class="comment">//* =====================================================================</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <span class="comment">//* =====================================================================</span></div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    [[nodiscard]] nlohmann::json do_to_json() <span class="keyword">const override</span>;</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    <span class="keyword">struct </span>impl;</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    std::unique_ptr&lt;impl&gt; pimpl_;</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>};</div>
 </div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span><span class="comment">//* =========================================================================</span></div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="comment">//* =========================================================================</span></div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>MUNIN_EXPORT</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>std::shared_ptr&lt;status_bar&gt; make_status_bar(<a class="code hl_class" href="classmunin_1_1animator.html">animator</a> &amp;anim);</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span> </div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>}  <span class="comment">// namespace munin</span></div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span><span class="comment">//* =========================================================================</span></div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="comment">//* =========================================================================</span></div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>MUNIN_EXPORT</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>std::shared_ptr&lt;status_bar&gt; make_status_bar(<a class="code hl_class" href="classmunin_1_1animator.html">animator</a> &amp;anim);</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span> </div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>}  <span class="comment">// namespace munin</span></div>
 <div class="ttc" id="aclassmunin_1_1animator_html"><div class="ttname"><a href="classmunin_1_1animator.html">munin::animator</a></div><div class="ttdoc">An injectable interface into a render surface that allows timing of animated components.</div><div class="ttdef"><b>Definition</b> animator.hpp:13</div></div>
 <div class="ttc" id="aclassmunin_1_1basic__component_html_a6135eb53b14424cd45333b9193b53305"><div class="ttname"><a href="classmunin_1_1basic__component.html#a6135eb53b14424cd45333b9193b53305">munin::basic_component::basic_component</a></div><div class="ttdeci">basic_component()</div><div class="ttdoc">Constructor.</div><div class="ttdef"><b>Definition</b> basic_component.cpp:31</div></div>
 <div class="ttc" id="aclassmunin_1_1render__surface_html"><div class="ttname"><a href="classmunin_1_1render__surface.html">munin::render_surface</a></div><div class="ttdoc">A sub-view into a canvas that only allows reading and writing to a its elements; not operations that ...</div><div class="ttdef"><b>Definition</b> render_surface.hpp:15</div></div>
 <div class="ttc" id="aclassmunin_1_1status__bar_html_a35690eb73a5b1037405685414f71d4a0"><div class="ttname"><a href="classmunin_1_1status__bar.html#a35690eb73a5b1037405685414f71d4a0">munin::status_bar::~status_bar</a></div><div class="ttdeci">~status_bar() override</div><div class="ttdoc">Destructor.</div></div>
-<div class="ttc" id="aclassmunin_1_1status__bar_html_a92c366815a6cc9ba25266cbf68489eed"><div class="ttname"><a href="classmunin_1_1status__bar.html#a92c366815a6cc9ba25266cbf68489eed">munin::status_bar::set_message</a></div><div class="ttdeci">void set_message(terminalpp::string const &amp;message)</div><div class="ttdoc">Sets the visible message on the status bar.</div><div class="ttdef"><b>Definition</b> status_bar.cpp:52</div></div>
+<div class="ttc" id="aclassmunin_1_1status__bar_html_a92c366815a6cc9ba25266cbf68489eed"><div class="ttname"><a href="classmunin_1_1status__bar.html#a92c366815a6cc9ba25266cbf68489eed">munin::status_bar::set_message</a></div><div class="ttdeci">void set_message(terminalpp::string const &amp;message)</div><div class="ttdoc">Sets the visible message on the status bar. An empty message releases the bar&#39;s preferred space.</div><div class="ttdef"><b>Definition</b> status_bar.cpp:52</div></div>
 <div class="ttc" id="aclassmunin_1_1status__bar_html_aa990d19ce126f24edb697a4e2fd81dc3"><div class="ttname"><a href="classmunin_1_1status__bar.html#aa990d19ce126f24edb697a4e2fd81dc3">munin::status_bar::status_bar</a></div><div class="ttdeci">status_bar(animator &amp;anim)</div><div class="ttdoc">Constructor.</div><div class="ttdef"><b>Definition</b> status_bar.cpp:40</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
