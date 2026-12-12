@@ -96,3 +96,36 @@ TEST_F(a_container, has_the_preferred_size_of_its_layout)
 
     ASSERT_EQ(expected_result, container_.get_preferred_size());
 }
+
+TEST_F(
+    a_container,
+    relays_preferred_size_changes_after_laying_out_attached_children)
+{
+    auto layout = make_mock_layout();
+    auto child = std::make_shared<mock_component>();
+    auto &policy = *layout;
+    EXPECT_CALL(policy, do_layout(_, _, _)).Times(2);
+    container_.set_layout(std::move(layout));
+    container_.add_component(child);
+    reset_counters();
+    EXPECT_CALL(policy, do_layout(_, _, _)).Times(1);
+    child->on_preferred_size_changed();
+    EXPECT_EQ(1, preferred_size_changed_count_);
+    testing::Mock::VerifyAndClearExpectations(&policy);
+    EXPECT_CALL(policy, do_layout(_, _, _)).Times(1);
+    container_.remove_component(child);
+    reset_counters();
+    child->on_preferred_size_changed();
+    EXPECT_EQ(0, preferred_size_changed_count_);
+}
+TEST_F(a_container, preferred_size_change_during_layout_does_not_reenter_layout)
+{
+    auto child = std::make_shared<mock_component>();
+    container_.add_component(child);
+    auto layout = make_mock_layout();
+    EXPECT_CALL(*layout, do_layout(_, _, _))
+        .WillOnce([&](auto const &, auto const &, auto const &) {
+            child->on_preferred_size_changed();
+        });
+    container_.set_layout(std::move(layout));
+}

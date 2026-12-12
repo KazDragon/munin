@@ -23,7 +23,7 @@ namespace munin {
 
 namespace {
 
-using component_connections = std::vector<boost::signals2::connection>;
+using component_connections = std::vector<boost::signals2::scoped_connection>;
 
 auto find_first_focussed_component(std::ranges::forward_range auto const &rng)
 {
@@ -100,6 +100,14 @@ struct container::impl
     {
         component_connections cnx;
 
+        cnx.emplace_back(comp->on_preferred_size_changed.connect([this] {
+            // A child may refresh its content in response to set_size().
+            // Do not feed that notification back into the current pass.
+            if (in_layout_) return;
+            layout_container();
+            self_.on_preferred_size_changed();
+        }));
+
         cnx.push_back(comp->on_focus_set.connect(
             [this, wcomp = std::weak_ptr<component>(comp)] {
                 this->subcomponent_focus_set_handler(wcomp);
@@ -126,7 +134,7 @@ struct container::impl
 
         components_.push_back(comp);
         hints_.push_back(layout_hint);
-        component_connections_.push_back(cnx);
+        component_connections_.push_back(std::move(cnx));
         layout_container();
         self_.on_preferred_size_changed();
     }
@@ -136,17 +144,12 @@ struct container::impl
     // ======================================================================
     void remove_component(std::shared_ptr<component> const &comp)
     {
-        auto const &disconnect_connection = [](auto &cnx) { cnx.disconnect(); };
-
         for (auto index = 0; index < components_.size(); ++index)
         {
             if (components_[index] == comp)
             {
                 components_.erase(components_.begin() + index);
                 hints_.erase(hints_.begin() + index);
-                std::ranges::for_each(
-                    component_connections_[index], disconnect_connection);
-
                 component_connections_.erase(
                     component_connections_.begin() + index);
             }
@@ -418,6 +421,11 @@ private:
     // ======================================================================
     void layout_container()
     {
+        in_layout_ = true;
+        BOOST_SCOPE_EXIT_ALL(this)
+        {
+            in_layout_ = false;
+        };
         (*layout_)(components_, hints_, bounds_.size_);
         if (background_)
             self_.on_redraw({
@@ -711,6 +719,7 @@ private:
     std::vector<component_connections> component_connections_;
     bool has_focus_ = false;
     bool in_focus_operation_ = false;
+    bool in_layout_ = false;
 };
 
 // ==========================================================================

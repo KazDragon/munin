@@ -4,8 +4,11 @@
 #include "mock/animator.hpp"
 
 #include <gtest/gtest.h>
+#include <munin/compass_layout.hpp>
+#include <munin/image.hpp>
 #include <munin/render_surface.hpp>
 #include <munin/status_bar.hpp>
+#include <munin/view.hpp>
 
 using namespace terminalpp::literals;  // NOLINT
 using namespace std::literals;         // NOLINT
@@ -29,9 +32,58 @@ protected:
 
 }  // namespace
 
-TEST_F(a_new_status_bar, has_a_1x1_preferred_size)
+TEST_F(a_new_status_bar, only_requests_space_for_a_message)
 {
+    ASSERT_EQ(terminalpp::extent(0, 0), status_bar_->get_preferred_size());
+    status_bar_->set_message(" "_ts);
     ASSERT_EQ(terminalpp::extent(1, 1), status_bar_->get_preferred_size());
+    status_bar_->set_message(""_ts);
+    ASSERT_EQ(terminalpp::extent(0, 0), status_bar_->get_preferred_size());
+}
+
+TEST_F(
+    a_new_status_bar,
+    nested_bar_claims_and_releases_a_row_without_resizing_the_window)
+{
+    auto body = munin::make_image("Body");
+    auto footer = munin::view(munin::make_compass_layout(), status_bar_);
+    auto page = munin::view(
+        munin::make_compass_layout(),
+        body,
+        footer,
+        munin::compass_layout::heading::south);
+    page->set_background(' ');
+    page->set_size({12, 4});
+    bool repaint = false;
+    page->on_redraw.connect(
+        [&](auto const &regions) { repaint |= !regions.empty(); });
+    EXPECT_EQ(4, body->get_size().height_);
+    EXPECT_EQ(0, status_bar_->get_size().height_);
+    status_bar_->set_message("Ready"_ts);
+    EXPECT_EQ(3, body->get_size().height_);
+    EXPECT_EQ(3, footer->get_position().y_);
+    EXPECT_EQ(1, status_bar_->get_size().height_);
+    EXPECT_TRUE(repaint);
+    repaint = false;
+    status_bar_->set_message(""_ts);
+    EXPECT_EQ(4, body->get_size().height_);
+    EXPECT_EQ(0, status_bar_->get_size().height_);
+    EXPECT_TRUE(repaint);
+}
+
+TEST_F(a_new_status_bar, replacing_a_message_of_equal_width_only_repaints)
+{
+    status_bar_->set_size({8, 1});
+    status_bar_->set_message("Wait"_ts);
+    int changes = 0;
+    status_bar_->on_preferred_size_changed.connect([&] { ++changes; });
+    bool repaint = false;
+    status_bar_->on_redraw.connect([&](auto const &) { repaint = true; });
+    status_bar_->set_message("Done"_ts);
+    EXPECT_EQ(0, changes);
+    EXPECT_TRUE(repaint);
+    status_bar_->set_message("Ready"_ts);
+    EXPECT_EQ(1, changes);
 }
 
 TEST_F(a_new_status_bar, draws_itself_as_blank)

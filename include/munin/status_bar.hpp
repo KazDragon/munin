@@ -28,6 +28,7 @@ public:
 
     //* =====================================================================
     /// \brief Sets the visible message on the status bar.
+    /// An empty message releases the bar's preferred space.
     //* =====================================================================
     void set_message(terminalpp::string const &message);
 

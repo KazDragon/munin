@@ -187,3 +187,42 @@ TEST_F(
     ASSERT_EQ(terminalpp::rectangle({1, 1}, {4, 2}), redraw_regions_[0]);
     ASSERT_EQ(terminalpp::rectangle({0, 1}, {6, 2}), redraw_regions_[1]);
 }
+
+TEST_F(
+    an_image_with_single_line_content,
+    replacing_text_of_equal_width_repaints_without_relayout)
+{
+    image_.set_content("next"_ts);
+    EXPECT_EQ(0, preferred_size_changed_called_);
+    EXPECT_FALSE(redraw_regions_.empty());
+}
+
+TEST_F(
+    an_image_with_single_line_content,
+    clearing_an_unallocated_image_still_releases_preferred_space)
+{
+    image_.set_size({0, 0});
+    image_.set_content();
+    EXPECT_EQ(1, preferred_size_changed_called_);
+    EXPECT_EQ(terminalpp::extent(0, 0), preferred_size_);
+    EXPECT_TRUE(redraw_regions_.empty());
+}
+
+TEST(an_image, a_fixed_preferred_size_is_independent_of_visible_content)
+{
+    class fixed_image final : public munin::image
+    {
+        terminalpp::extent do_get_preferred_size() const override
+        {
+            return {12, 3};
+        }
+    };
+    fixed_image image;
+    image.set_size({6, 1});
+    int changes = 0;
+    image.on_preferred_size_changed.connect([&] { ++changes; });
+    image.set_content("wide"_ts);
+    image.set_content("x"_ts);
+    image.set_content();
+    EXPECT_EQ(0, changes);
+}

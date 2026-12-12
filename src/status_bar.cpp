@@ -51,13 +51,17 @@ status_bar::~status_bar() = default;
 // ==========================================================================
 void status_bar::set_message(terminalpp::string const &message)
 {
+    auto const previous_size = get_preferred_size();
     pimpl_->message_ = message;
 
     // Reset the marquee start time as an indication that it should start on
     // on the next draw cycle.
     pimpl_->marquee_start_time_ = std::nullopt;
 
-    on_preferred_size_changed();
+    if (get_preferred_size() != previous_size)
+    {
+        on_preferred_size_changed();
+    }
     on_redraw({
         {{}, get_size()}
     });
@@ -69,7 +73,7 @@ void status_bar::set_message(terminalpp::string const &message)
 terminalpp::extent status_bar::do_get_preferred_size() const
 {
     return pimpl_->message_.empty()
-             ? terminalpp::extent{1, 1}
+             ? terminalpp::extent{0, 0}
              : terminalpp::extent{
                    static_cast<terminalpp::coordinate_type>(
                        pimpl_->message_.size()),
