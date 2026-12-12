@@ -43,6 +43,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ccache
           echo "CCACHE_DIR=$RUNNER_TEMP/ccache" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/vcpkg-archives"
+          echo "VCPKG_DEFAULT_BINARY_CACHE=$RUNNER_TEMP/vcpkg-archives" >> "$GITHUB_ENV"
           toolchain=$({ cc --version && c++ --version && cmake --version; } | sha256sum | cut -d ' ' -f 1)
           echo "platform=$ImageOS-${{ runner.arch }}-$toolchain" >> "$GITHUB_OUTPUT"
 
@@ -53,13 +55,22 @@ jobs:
           key: ccache-${{ steps.caches.outputs.platform }}-${{ matrix.config }}-${{ github.sha }}
           restore-keys: ccache-${{ steps.caches.outputs.platform }}-${{ matrix.config }}-
 
-      - name: Setup vcpkg (with binary caching)
-        uses: lukka/run-vcpkg@v11
+      - name: Restore vcpkg binary packages
+        id: vcpkg-cache
+        uses: actions/cache/restore@v5
         with:
-          runVcpkgInstall: true
-          vcpkgJsonGlob: "${{ github.workspace }}/vcpkg.json"
-          vcpkgDirectory: "${{ github.workspace }}/.vcpkg"
-          vcpkgGitCommitId: "58950f88544e4637524dbd6a01d0317cf4cb77fc"
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-${{ steps.caches.outputs.platform }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}
+          restore-keys: vcpkg-${{ steps.caches.outputs.platform }}-
+
+      - name: Bootstrap vcpkg at the manifest baseline
+        run: |
+          VCPKG_ROOT="$RUNNER_TEMP/munin-vcpkg"
+          baseline=$(jq -er '."default-registry".baseline' vcpkg-configuration.json)
+          git clone --no-checkout https://github.com/microsoft/vcpkg.git "$VCPKG_ROOT"
+          git -C "$VCPKG_ROOT" checkout --detach "$baseline"
+          "$VCPKG_ROOT/bootstrap-vcpkg.sh" -disableMetrics
+          echo "VCPKG_ROOT=$VCPKG_ROOT" >> "$GITHUB_ENV"
 
       - name: Install terminalpp dependency
         shell: bash
@@ -86,6 +97,14 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
             -DCMAKE_PREFIX_PATH="$EXTERNAL_ROOT" \
             -DMUNIN_COVERAGE=${{ matrix.config == 'coverage' && 'ON' || 'OFF' }}
+
+      # All configurations install the same triplet. Only one writes the shared archive.
+      - name: Save vcpkg binary packages
+        if: matrix.config == 'debug' && steps.vcpkg-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: ${{ steps.vcpkg-cache.outputs.cache-primary-key }}
 
       - name: Build
         run: cmake --build build --config "$BUILD_TYPE"
