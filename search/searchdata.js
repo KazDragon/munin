@@ -5,7 +5,7 @@ var indexSectionsWithContent =
   2: "abcdefghilnorstvw~",
   3: "hov",
   4: "h",
-  5: "chmoprt"
+  5: "012345abcdefghilmoprstvw"
 };
 
 var indexSectionNames =
