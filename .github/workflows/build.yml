@@ -26,6 +26,7 @@ jobs:
             config: coverage
 
     env:
+      CCACHE_MAXSIZE: 1G
       EXTERNAL_ROOT: ${{ github.workspace }}/.ext
       BUILD_TYPE: ${{ matrix.build_type }}
       TERMINALPP_REF: master
@@ -35,6 +36,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Prepare build caches
+        id: caches
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ccache
+          echo "CCACHE_DIR=$RUNNER_TEMP/ccache" >> "$GITHUB_ENV"
+          toolchain=$({ cc --version && c++ --version && cmake --version; } | sha256sum | cut -d ' ' -f 1)
+          echo "platform=$ImageOS-${{ runner.arch }}-$toolchain" >> "$GITHUB_OUTPUT"
+
+      - name: Restore compiler cache
+        uses: actions/cache@v5
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-${{ steps.caches.outputs.platform }}-${{ matrix.config }}-${{ github.sha }}
+          restore-keys: ccache-${{ steps.caches.outputs.platform }}-${{ matrix.config }}-
 
       - name: Setup vcpkg (with binary caching)
         uses: lukka/run-vcpkg@v11
@@ -52,6 +69,7 @@ jobs:
           wget "https://codeload.github.com/KazDragon/terminalpp/tar.gz/refs/heads/${TERMINALPP_REF}" -O terminalpp.tar.gz
           tar -xzf terminalpp.tar.gz
           cmake -S "terminalpp-${TERMINALPP_REF}" -B terminalpp-build \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
             -DCMAKE_INSTALL_PREFIX="$EXTERNAL_ROOT" \
             -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
@@ -63,6 +81,7 @@ jobs:
       - name: Configure CMake
         run: |
           cmake -S . -B build \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
             -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
             -DCMAKE_PREFIX_PATH="$EXTERNAL_ROOT" \
@@ -71,10 +90,13 @@ jobs:
       - name: Build
         run: cmake --build build --config "$BUILD_TYPE"
 
+      - name: Show compiler cache statistics
+        if: always()
+        run: ccache --show-stats
+
       - name: Prepare coverage tools
         if: matrix.config == 'coverage'
         run: |
-          sudo apt-get update
           sudo apt-get install -y lcov
           compiler=$(sed -n 's/^CMAKE_CXX_COMPILER:FILEPATH=//p' build/CMakeCache.txt)
           gcov=$(command -v "gcov-$("$compiler" -dumpversion | cut -d. -f1)")
