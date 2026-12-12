@@ -176,14 +176,19 @@ void image::set_fill(terminalpp::element const &fill)
 // ==========================================================================
 void image::set_content()
 {
+    auto const previous_size = get_preferred_size();
     auto const old_content_bounds{
-        get_content_bounds(get_size(), get_preferred_size())};
+        get_content_bounds(get_size(), previous_size)};
 
     pimpl_->content.clear();
 
-    if (!has_zero_dimension(old_content_bounds))
+    if (get_preferred_size() != previous_size)
     {
         on_preferred_size_changed();
+    }
+
+    if (!has_zero_dimension(old_content_bounds))
+    {
         on_redraw({old_content_bounds});
     }
 }
@@ -212,11 +217,16 @@ void image::set_content(std::vector<terminalpp::string> const &content)
     std::vector<terminalpp::rectangle> redraw_regions;
     auto const size = get_size();
 
-    add_redraw_region(redraw_regions, size, get_preferred_size());
+    auto const previous_size = get_preferred_size();
+    add_redraw_region(redraw_regions, size, previous_size);
     pimpl_->content = content;
-    add_redraw_region(redraw_regions, size, get_preferred_size());
+    auto const preferred_size = get_preferred_size();
+    add_redraw_region(redraw_regions, size, preferred_size);
 
-    on_preferred_size_changed();
+    if (preferred_size != previous_size)
+    {
+        on_preferred_size_changed();
+    }
     on_redraw(redraw_regions);
 }
 
