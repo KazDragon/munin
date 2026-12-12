@@ -10,19 +10,29 @@ namespace munin {
 /// \brief A component that represents a horizontally-scrolling editable
 /// text area.
 //* =========================================================================
-class MUNIN_EXPORT edit : public basic_component
+class MUNIN_EXPORT line_edit : public basic_component
 {
 public:
     using text_index = std::int32_t;
     //* =====================================================================
     /// \brief Constructor
     //* =====================================================================
-    edit();
+protected:
+    explicit line_edit(std::size_t limit, bool secret);
+    terminalpp::string value() const;
+    void replace_text(terminalpp::string const &text);
+
+public:
+    /// True until each excess character is undone or the field is cleared.
+    [[nodiscard]] bool overflowed() const;
+    void clear();
+    boost::signals2::signal<void()> on_text_changed;
+    boost::signals2::signal<void()> on_accept;
 
     //* =====================================================================
     /// \brief Destructor
     //* =====================================================================
-    ~edit() override;
+    ~line_edit() override;
 
     //* =====================================================================
     /// \brief Sets the text caret position
@@ -38,16 +48,6 @@ public:
     /// \brief Returns the length of the text.
     //* =====================================================================
     [[nodiscard]] text_index get_length() const;
-
-    //* =====================================================================
-    /// \brief Returns the total text content of the edit.
-    //* =====================================================================
-    [[nodiscard]] terminalpp::string get_text() const;
-
-    //* =====================================================================
-    /// \brief Sets the content of the edit.
-    //* =====================================================================
-    void set_text(terminalpp::string const &content);
 
     //* =====================================================================
     /// \brief Inserts the given text at the current cursor position, moving
@@ -118,6 +118,27 @@ private:
     std::unique_ptr<impl> pimpl_;
 };
 
+class MUNIN_EXPORT edit : public line_edit
+{
+public:
+    edit();
+    /// A positive limit enables scrolling and tracks input beyond the limit.
+    /// A zero limit preserves the original unbounded, clipped editor.
+    explicit edit(std::size_t limit);
+    [[nodiscard]] terminalpp::string get_text() const;
+    void set_text(terminalpp::string const &text);
+};
+class MUNIN_EXPORT password_edit final : public line_edit
+{
+public:
+    explicit password_edit(std::size_t limit);
+    /// Transfer the secret and clear the field. Excess input returns an
+    /// empty result and leaves the field available for correction.
+    [[nodiscard]] terminalpp::string take_secret();
+};
+MUNIN_EXPORT std::shared_ptr<password_edit> make_password_edit(
+    std::size_t limit);
+MUNIN_EXPORT std::shared_ptr<edit> make_edit(std::size_t limit);
 //* =========================================================================
 /// \brief Returns a newly created empty edit box.
 //* =========================================================================

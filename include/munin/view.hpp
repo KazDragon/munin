@@ -1,7 +1,12 @@
 #pragma once
 
+#include "munin/aligned_layout.hpp"
 #include "munin/container.hpp"
+#include "munin/filled_box.hpp"
+#include "munin/horizontal_strip_layout.hpp"
 #include "munin/layout.hpp"
+#include "munin/padding_layout.hpp"
+#include "munin/vertical_strip_layout.hpp"
 
 #include <any>
 #include <memory>
@@ -115,4 +120,33 @@ void view_helper(
 
 }  // namespace detail
 
+template <class... Children>
+auto rows(Children &&...children)
+{
+    return view(
+        make_horizontal_strip_layout(), std::forward<Children>(children)...);
+}
+template <class... Children>
+auto columns(Children &&...children)
+{
+    return view(
+        make_vertical_strip_layout(), std::forward<Children>(children)...);
+}
+inline auto centred(std::shared_ptr<component> const &child)
+{
+    return view(make_aligned_layout(), child);
+}
+inline auto spacer(terminalpp::extent size)
+{
+    auto box = make_fill(' ');
+    box->set_preferred_size(size);
+    return box;
+}
+
+// Symmetric padding yields before the child is clipped.
+inline auto padded(
+    std::shared_ptr<component> const &child, terminalpp::extent margin)
+{
+    return view(make_padding_layout(margin), child);
+}
 }  // namespace munin
