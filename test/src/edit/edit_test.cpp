@@ -488,3 +488,55 @@ TEST_F(an_edit_with_content, moves_the_caret_left_when_text_is_set_shorter)
         },
         cvs);
 }
+
+TEST_F(
+    a_new_edit,
+    bounded_editor_scrolls_and_requires_explicit_overflow_correction)
+{
+    auto field = munin::make_edit(4);
+    field->set_size({3, 1});
+    int changes = 0, accepted = 0;
+    field->on_text_changed.connect([&] { ++changes; });
+    field->on_accept.connect([&] { ++accepted; });
+    field->insert_text("abcdXY");
+    EXPECT_TRUE(field->overflowed());
+    EXPECT_EQ(terminalpp::to_string(field->get_text()), "abcd");
+    terminalpp::canvas cvs{
+        {3, 1}
+    };
+    munin::render_surface surface{cvs};
+    field->draw(surface);
+    assert_similar_canvas_block({"cd "_ts}, cvs);
+    field->event(terminalpp::virtual_key{terminalpp::vk::bs});
+    EXPECT_TRUE(field->overflowed());
+    field->event(terminalpp::virtual_key{terminalpp::vk::bs});
+    EXPECT_FALSE(field->overflowed());
+    field->event(terminalpp::virtual_key{terminalpp::vk::home});
+    field->draw(surface);
+    assert_similar_canvas_block({"abc"_ts}, cvs);
+    field->event(
+        terminalpp::virtual_key{
+            terminalpp::vk::del, {}, 1, terminalpp::control_sequence{}});
+    EXPECT_EQ(terminalpp::to_string(field->get_text()), "bcd");
+    field->event(terminalpp::virtual_key{terminalpp::vk::enter});
+    EXPECT_EQ(accepted, 1);
+    EXPECT_EQ(changes, 4);
+}
+
+TEST_F(a_new_edit, password_only_releases_plaintext_on_submission)
+{
+    auto field = munin::make_password_edit(5);
+    field->set_size({4, 1});
+    field->insert_text("hush");
+    terminalpp::canvas cvs{
+        {4, 1}
+    };
+    munin::render_surface surface{cvs};
+    field->draw(surface);
+    assert_similar_canvas_block({"*** "_ts}, cvs);
+    EXPECT_EQ(field->to_json().dump().find("hush"), std::string::npos);
+    EXPECT_EQ(field->to_json().at("text"), "****");
+    EXPECT_EQ(terminalpp::to_string(field->take_secret()), "hush");
+    EXPECT_EQ(field->get_length(), 0);
+    EXPECT_EQ(field->get_caret_position(), 0);
+}
