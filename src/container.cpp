@@ -451,7 +451,7 @@ private:
                 ? cbegin(components)
                 : first_focussed_component;
 
-        auto const &incrementally_focussed_component = increment_focus(
+        auto const incrementally_focussed_component = increment_focus(
             std::ranges::subrange(increment_from, cend(components)),
             std::forward<Op>(increment_op));
 
