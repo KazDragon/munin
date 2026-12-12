@@ -38,6 +38,12 @@ target_include_directories(hello_console
         include
 )
 
+target_compile_definitions(hello_console
+    PRIVATE
+        $<$<CXX_COMPILER_ID:MSVC>:NOMINMAX>
+        $<$<CXX_COMPILER_ID:MSVC>:_WIN32_WINNT=0x0A00>
+)
+
 target_link_libraries(hello_console
     PRIVATE
         KazDragon::terminalpp

@@ -45,6 +45,12 @@ target_include_directories(paint
         include
 )
 
+target_compile_definitions(paint
+    PRIVATE
+        $<$<CXX_COMPILER_ID:MSVC>:NOMINMAX>
+        $<$<CXX_COMPILER_ID:MSVC>:_WIN32_WINNT=0x0A00>
+)
+
 target_link_libraries(paint
     PRIVATE
         KazDragon::terminalpp
@@ -69,6 +75,12 @@ if (MUNIN_WITH_TESTS)
     target_include_directories(paint_tester
         PRIVATE
             include
+    )
+
+    target_compile_definitions(paint_tester
+        PRIVATE
+            $<$<CXX_COMPILER_ID:MSVC>:NOMINMAX>
+            $<$<CXX_COMPILER_ID:MSVC>:_WIN32_WINNT=0x0A00>
     )
 
     target_link_libraries(paint_tester
