@@ -4,6 +4,9 @@
 #include "munin/export.hpp"
 #include "munin/layout.hpp"
 
+#include <terminalpp/element.hpp>
+
+#include <optional>
 #include <string>
 
 namespace munin {
@@ -21,6 +24,10 @@ public:
     /// \brief Constructor
     //* =====================================================================
     container();
+
+    /// Fill invalidated regions before drawing children. The default is
+    /// transparent. Opaque containers also invalidate after layout changes.
+    void set_background(std::optional<terminalpp::element> fill);
 
     //* =====================================================================
     /// \brief Destructor

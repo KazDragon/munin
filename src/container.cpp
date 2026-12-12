@@ -7,6 +7,7 @@
 #include "munin/render_surface.hpp"
 
 #include <boost/scope_exit.hpp>
+#include <terminalpp/algorithm/for_each_in_region.hpp>
 #include <terminalpp/mouse.hpp>
 #include <terminalpp/rectangle.hpp>
 #include <terminalpp/virtual_key.hpp>
@@ -78,6 +79,7 @@ struct container::impl
     }
 
     std::string id_;
+    std::optional<terminalpp::element> background_;
 
     // ======================================================================
     // SET_LAYOUT
@@ -330,6 +332,19 @@ struct container::impl
     void draw(
         render_surface &surface, terminalpp::rectangle const &region) const
     {
+        if (background_)
+        {
+            if (auto clipped =
+                    detail::intersection({{}, bounds_.size_}, region))
+            {
+                terminalpp::for_each_in_region(
+                    surface,
+                    *clipped,
+                    [this](terminalpp::element &cell, auto, auto) {
+                        cell = *background_;
+                    });
+            }
+        }
         for (auto const &comp : components_)
         {
             draw_component(comp, surface, region);
@@ -393,6 +408,10 @@ private:
     void layout_container()
     {
         (*layout_)(components_, hints_, bounds_.size_);
+        if (background_)
+            self_.on_redraw({
+                {{}, bounds_.size_}
+            });
     }
 
     // ======================================================================
@@ -659,6 +678,13 @@ container::container() : pimpl_(std::make_unique<impl>(*this))
 // DESTRUCTOR
 // ==========================================================================
 container::~container() = default;
+void container::set_background(std::optional<terminalpp::element> fill)
+{
+    pimpl_->background_ = fill;
+    on_redraw({
+        {{}, get_size()}
+    });
+}
 
 // ==========================================================================
 // SET_LAYOUT
