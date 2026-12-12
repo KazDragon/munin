@@ -2,6 +2,8 @@
 
 #include <gtest/gtest.h>
 #include <munin/button.hpp>
+#include <munin/framed_component.hpp>
+#include <munin/solid_frame.hpp>
 #include <munin/container.hpp>
 #include <munin/event_context.hpp>
 #include <munin/mouse_event.hpp>
@@ -458,4 +460,41 @@ TEST(
         .button_code_ = 32,
         .is_motion_ = true
     });
+}
+
+TEST(a_window_mouse_events, forwards_clicks_through_offset_frames)
+{
+    for (bool tracked : {false, true})
+    {
+        terminalpp::behaviour behaviour{};
+        behaviour.supports_basic_mouse_tracking = tracked;
+        behaviour.supports_sgr_mouse_encoding = tracked;
+        fake_channel channel;
+        terminalpp::terminal terminal{channel, behaviour};
+        auto button = munin::make_button(" OK ");
+        auto inner = munin::make_container();
+        inner->add_component(button);
+        auto frame =
+            munin::make_framed_component(munin::make_solid_frame(), inner);
+        auto root = munin::make_container();
+        root->set_size({50, 20});
+        root->add_component(frame);
+        frame->set_position({12, 5});
+        frame->set_size({20, 10});
+        button->set_position({2, 1});
+        button->set_size({6, 3});
+        munin::window window{terminal, root};
+        int clicks = 0;
+        button->on_click.connect([&] { ++clicks; });
+        window.event(
+            terminalpp::mouse::event{
+                terminalpp::mouse::event_type::left_button_down, {16, 8}
+        });
+        EXPECT_EQ(tracked ? 0 : 1, clicks);
+        window.event(
+            terminalpp::mouse::event{
+                terminalpp::mouse::event_type::button_up, {16, 8}
+        });
+        EXPECT_EQ(1, clicks);
+    }
 }

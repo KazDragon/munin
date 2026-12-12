@@ -38,6 +38,12 @@ target_include_directories(chess
         include
 )
 
+target_compile_definitions(chess
+    PRIVATE
+        $<$<CXX_COMPILER_ID:MSVC>:NOMINMAX>
+        $<$<CXX_COMPILER_ID:MSVC>:_WIN32_WINNT=0x0A00>
+)
+
 target_link_libraries(chess
     PRIVATE
         KazDragon::terminalpp

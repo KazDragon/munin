@@ -221,6 +221,12 @@ if (MUNIN_WITH_CONSOLEPP OR MUNIN_WITH_EXAMPLES)
     )
 endif()
 
+target_compile_definitions(munin
+    PRIVATE
+        $<$<CXX_COMPILER_ID:MSVC>:NOMINMAX>
+        $<$<CXX_COMPILER_ID:MSVC>:_WIN32_WINNT=0x0A00>
+)
+
 target_link_libraries(munin
     PUBLIC
         KazDragon::terminalpp
@@ -377,6 +383,12 @@ target_sources(munin_tester
 target_include_directories(munin_tester
     PRIVATE
         ${PROJECT_SOURCE_DIR}/test/include
+)
+
+target_compile_definitions(munin_tester
+    PRIVATE
+        $<$<CXX_COMPILER_ID:MSVC>:NOMINMAX>
+        $<$<CXX_COMPILER_ID:MSVC>:_WIN32_WINNT=0x0A00>
 )
 
 target_link_libraries(munin_tester
