@@ -4,6 +4,7 @@
 #include <munin/grid_layout.hpp>
 #include <munin/scroll_pane.hpp>
 #include <munin/view.hpp>
+#include <terminalpp/virtual_key.hpp>
 
 namespace {
 
@@ -17,9 +18,7 @@ TEST(
     auto const second_scroll_pane = munin::make_scroll_pane(second_edit);
 
     auto const edits_container = munin::view(
-        munin::make_grid_layout({1, 2}),
-        first_scroll_pane,
-        second_scroll_pane);
+        munin::make_grid_layout({1, 2}), first_scroll_pane, second_scroll_pane);
 
     auto const page = munin::view(
         munin::make_compass_layout(),
@@ -55,9 +54,7 @@ TEST(
     auto const second_scroll_pane = munin::make_scroll_pane(second_edit);
 
     auto const edits_container = munin::view(
-        munin::make_grid_layout({1, 2}),
-        first_scroll_pane,
-        second_scroll_pane);
+        munin::make_grid_layout({1, 2}), first_scroll_pane, second_scroll_pane);
 
     first_edit->set_focus();
 
@@ -73,3 +70,22 @@ TEST(
 }
 
 }  // namespace
+
+TEST(view_composition, centred_padded_rows_preserve_focus_order)
+{
+    auto a = munin::make_edit(), b = munin::make_edit();
+    auto form = munin::centred(
+        munin::padded(munin::rows(a, munin::spacer({8, 1}), b), {2, 1}));
+    EXPECT_EQ(form->get_preferred_size(), terminalpp::extent(12, 5));
+    form->set_size({20, 9});
+    form->set_focus();
+    EXPECT_EQ(form->get_cursor_position(), terminalpp::point(6, 3));
+    form->event(terminalpp::virtual_key{terminalpp::vk::ht});
+    EXPECT_TRUE(b->has_focus());
+    EXPECT_EQ(form->get_cursor_position(), terminalpp::point(6, 5));
+    form->set_size({8, 3});
+    EXPECT_EQ(b->get_size(), terminalpp::extent(8, 1));
+    EXPECT_TRUE(b->has_focus());
+    auto pair = munin::columns(munin::spacer({3, 2}), munin::spacer({4, 1}));
+    EXPECT_EQ(pair->get_preferred_size(), terminalpp::extent(7, 2));
+}

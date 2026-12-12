@@ -1,8 +1,13 @@
 #pragma once
 
+#include "munin/aligned_layout.hpp"
 #include "munin/container.hpp"
+#include "munin/filled_box.hpp"
+#include "munin/horizontal_strip_layout.hpp"
 #include "munin/layout.hpp"
+#include "munin/vertical_strip_layout.hpp"
 
+#include <algorithm>
 #include <any>
 #include <memory>
 #include <type_traits>
@@ -115,4 +120,79 @@ void view_helper(
 
 }  // namespace detail
 
+template <class... Children>
+auto rows(Children &&...children)
+{
+    return view(
+        make_horizontal_strip_layout(), std::forward<Children>(children)...);
+}
+template <class... Children>
+auto columns(Children &&...children)
+{
+    return view(
+        make_vertical_strip_layout(), std::forward<Children>(children)...);
+}
+inline auto centred(std::shared_ptr<component> const &child)
+{
+    return view(make_aligned_layout(), child);
+}
+inline auto spacer(terminalpp::extent size)
+{
+    auto box = make_fill(' ');
+    box->set_preferred_size(size);
+    return box;
+}
+
+namespace detail {
+class padding_layout final : public layout
+{
+public:
+    explicit padding_layout(terminalpp::extent margin)
+      : margin_{std::max(0, margin.width_), std::max(0, margin.height_)}
+    {
+    }
+
+private:
+    using children = std::vector<std::shared_ptr<component>>;
+    terminalpp::extent do_get_preferred_size(
+        children const &items, std::vector<std::any> const &) const override
+    {
+        if (items.empty()) return {};
+        auto size = items.front()->get_preferred_size();
+        return {
+            size.width_ + 2 * margin_.width_,
+            size.height_ + 2 * margin_.height_};
+    }
+    void do_layout(
+        children const &items,
+        std::vector<std::any> const &,
+        terminalpp::extent size) const override
+    {
+        if (items.empty()) return;
+        auto &child = *items.front();
+        auto preferred = child.get_preferred_size();
+        auto x =
+            std::clamp((size.width_ - preferred.width_) / 2, 0, margin_.width_);
+        auto y = std::clamp(
+            (size.height_ - preferred.height_) / 2, 0, margin_.height_);
+        child.set_position({x, y});
+        child.set_size({size.width_ - 2 * x, size.height_ - 2 * y});
+    }
+    nlohmann::json do_to_json() const override
+    {
+        return {
+            {"type",       "padding_layout"},
+            {"horizontal", margin_.width_  },
+            {"vertical",   margin_.height_ }
+        };
+    }
+    terminalpp::extent margin_;
+};
+}  // namespace detail
+// Symmetric padding yields before the child is clipped.
+inline auto padded(
+    std::shared_ptr<component> const &child, terminalpp::extent margin)
+{
+    return view(std::make_unique<detail::padding_layout>(margin), child);
+}
 }  // namespace munin
