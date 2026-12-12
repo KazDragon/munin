@@ -8,7 +8,8 @@ namespace munin {
 
 namespace {
 
-auto find_accessible_name(nlohmann::json const &json) -> std::optional<std::string>
+auto find_accessible_name(nlohmann::json const &json)
+    -> std::optional<std::string>
 {
     if (auto const name = json.find("name");
         name != json.end() && name->is_string())
@@ -51,6 +52,8 @@ composite_component::composite_component()
     content_.on_preferred_size_changed.connect(on_preferred_size_changed);
     content_.on_focus_set.connect(on_focus_set);
     content_.on_focus_lost.connect(on_focus_lost);
+    content_.on_cursor_state_changed.connect(on_cursor_state_changed);
+    content_.on_cursor_position_changed.connect(on_cursor_position_changed);
     content_.on_cursor_state_changed.connect(on_cursor_state_changed);
     content_.on_cursor_position_changed.connect(on_cursor_position_changed);
 }

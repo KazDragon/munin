@@ -145,6 +145,9 @@ nlohmann::json framed_component::do_to_json() const
     auto json = composite_component::do_to_json().patch(patch);
     json["frame"] = frame_->to_json();
     json["component"] = inner_component_->to_json();
+    // A group contains independent controls. A framed leaf keeps its own role.
+    if (json["component"].contains("subcomponents"))
+        json["subcomponents"] = nlohmann::json::array({json["component"]});
 
     return json;
 }
