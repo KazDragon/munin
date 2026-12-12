@@ -138,6 +138,7 @@ target_sources(munin
         include/munin/list.hpp
         include/munin/mouse_event.hpp
         include/munin/null_layout.hpp
+        include/munin/padding_layout.hpp
         include/munin/render_surface.hpp
         include/munin/scroll_pane.hpp
         include/munin/scroll_frame.hpp
@@ -180,6 +181,7 @@ target_sources(munin
         src/layout.cpp
         src/list.cpp
         src/null_layout.cpp
+        src/padding_layout.cpp
         src/render_surface.cpp
         src/scroll_pane.cpp
         src/scroll_frame.cpp
@@ -336,6 +338,7 @@ target_sources(munin_tester
         test/src/list/list_json_test.cpp
         test/src/list/list_test.cpp
         test/src/null_layout/null_layout_test.cpp
+        test/src/padding_layout/padding_layout_test.cpp
         test/src/render_surface/render_surface_capabilities_test.cpp
         test/src/render_surface/render_surface_test.cpp
         test/src/scroll_frame/scroll_frame_test.cpp
