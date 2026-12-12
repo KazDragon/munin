@@ -666,7 +666,7 @@ private:
 
             if (ev.action_ == terminalpp::mouse::event_type::left_button_down)
             {
-                ctx.capture_mouse(*comp, position);
+                ctx.capture_mouse(*comp, ctx.captured_origin() + position);
             }
 
             (*comp)->event(

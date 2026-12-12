@@ -1,5 +1,8 @@
 #include "munin/framed_component.hpp"
 
+#include "munin/event_context.hpp"
+#include "munin/mouse_event.hpp"
+
 #include <terminalpp/mouse.hpp>
 
 namespace munin {
@@ -102,11 +105,7 @@ framed_component::framed_component(
 // ==========================================================================
 void framed_component::do_event(std::any const &ev, event_context &context)
 {
-    if (auto const *mouse_event = std::any_cast<terminalpp::mouse::event>(&ev);
-        mouse_event)
-    {
-        auto inner_mouse_event = *mouse_event;
-
+    auto forward = [&](auto inner_mouse_event) {
         // Mouse events *always* hit the inner component, and never the
         // frame, so it needs adjusting inward and sending onward instead
         // of being handled by the default event handler, who will likely
@@ -126,6 +125,20 @@ void framed_component::do_event(std::any const &ev, event_context &context)
             std::min(inner_size.height_ - 1, inner_mouse_event.position_.y_));
 
         inner_component_->event(inner_mouse_event, context);
+    };
+    if (auto const *raw = std::any_cast<terminalpp::mouse::event>(&ev))
+    {
+        if (raw->action_ == terminalpp::mouse::event_type::left_button_down)
+        {
+            context.capture_mouse(
+                inner_component_,
+                context.captured_origin() + inner_component_->get_position());
+        }
+        forward(*raw);
+    }
+    else if (auto const *derived = std::any_cast<mouse_event>(&ev))
+    {
+        forward(*derived);
     }
     else
     {
