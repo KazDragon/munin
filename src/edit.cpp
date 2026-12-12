@@ -8,6 +8,7 @@
 #include <terminalpp/virtual_key.hpp>
 
 #include <algorithm>
+#include <iterator>
 #include <memory>
 #include <utility>
 
@@ -133,21 +134,22 @@ struct line_edit::impl
         auto const insertable_text =
             text | boost::adaptors::filtered(is_visible_in_edits);
 
-        auto const old_caret_position = caret_position_;
-
-        auto pos = caret_position_;
-        for (auto const &cell : insertable_text)
+        auto first = begin(insertable_text);
+        auto last = end(insertable_text);
+        if (first == last) return;
+        if (limit_)
         {
-            if (limit_ && content_.size() >= limit_)
+            auto available = limit_ - content_.size();
+            auto count = static_cast<std::size_t>(std::distance(first, last));
+            if (count > available)
             {
-                ++excess_;
-                continue;
+                excess_ += count - available;
+                last = std::next(first, static_cast<std::ptrdiff_t>(available));
             }
-            content_.insert(content_.begin() + pos, &cell, &cell + 1);
-            ++pos;
         }
-        if (pos == old_caret_position && !excess_) return;
-        set_caret_position(pos);
+        auto old_length = get_length();
+        content_.insert(content_.begin() + caret_position_, first, last);
+        set_caret_position(caret_position_ + (get_length() - old_length));
         changed();
     }
     void changed()
@@ -334,7 +336,7 @@ line_edit::text_index line_edit::get_caret_position() const
 
 // ==========================================================================
 // GET_LENGTH
-// ==============s============================================================
+// ==========================================================================
 line_edit::text_index line_edit::get_length() const
 {
     return pimpl_->get_length();
@@ -378,9 +380,9 @@ void line_edit::do_set_size(terminalpp::extent const &size)
 // ==========================================================================
 terminalpp::extent line_edit::do_get_preferred_size() const
 {
-    // An edit would prefer to have a width that is the length of the text
-    // content, plus one space for a cursor to sit at the end.
-    return terminalpp::extent{get_length() + 1, 1};
+    // A password field takes its width from the enclosing form. Entering
+    // another character must not change the layout when the form reflows.
+    return terminalpp::extent{pimpl_->secret_ ? 1 : get_length() + 1, 1};
 }
 
 // ==========================================================================

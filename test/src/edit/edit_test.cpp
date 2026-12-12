@@ -566,3 +566,11 @@ TEST_F(a_new_edit, a_password_with_excess_input_cannot_release_a_prefix)
     field->insert_text("new");
     EXPECT_EQ(terminalpp::to_string(field->take_secret()), "new");
 }
+
+TEST_F(a_new_edit, password_length_does_not_change_form_layout)
+{
+    auto password = munin::make_password_edit(72);
+    auto const empty = password->get_preferred_size();
+    password->insert_text("a long secret");
+    EXPECT_EQ(password->get_preferred_size(), empty);
+}

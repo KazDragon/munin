@@ -23,7 +23,8 @@ protected:
     void replace_text(terminalpp::string const &text);
 
 public:
-    bool overflowed() const;
+    /// True until each excess character is undone or the field is cleared.
+    [[nodiscard]] bool overflowed() const;
     void clear();
     boost::signals2::signal<void()> on_text_changed;
     boost::signals2::signal<void()> on_accept;
@@ -121,15 +122,19 @@ class MUNIN_EXPORT edit : public line_edit
 {
 public:
     edit();
+    /// A positive limit enables scrolling and tracks input beyond the limit.
+    /// A zero limit preserves the original unbounded, clipped editor.
     explicit edit(std::size_t limit);
-    terminalpp::string get_text() const;
+    [[nodiscard]] terminalpp::string get_text() const;
     void set_text(terminalpp::string const &text);
 };
 class MUNIN_EXPORT password_edit final : public line_edit
 {
 public:
     explicit password_edit(std::size_t limit);
-    terminalpp::string take_secret();
+    /// Transfer the secret and clear the field. Excess input returns an
+    /// empty result and leaves the field available for correction.
+    [[nodiscard]] terminalpp::string take_secret();
 };
 MUNIN_EXPORT std::shared_ptr<password_edit> make_password_edit(
     std::size_t limit);
