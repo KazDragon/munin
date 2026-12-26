@@ -168,6 +168,7 @@ target_sources(munin
         include/munin/detail/algorithm.hpp
         include/munin/detail/json_adaptors.hpp
         include/munin/detail/slider.hpp
+        include/munin/detail/line_content.hpp
         include/munin/detail/model_binding.hpp
     
         src/aligned_layout.cpp
@@ -359,6 +360,7 @@ target_sources(munin_tester
         test/src/horizontal_scrollbar/range_test.cpp
         test/src/horizontal_scrollbar/horizontal_scrollbar_test.cpp
         test/src/image/image_json_test.cpp
+        test/src/scrolling_content_test.cpp
         test/src/wrapped_text_test.cpp
         test/src/image/image_model_test.cpp
         test/src/image/image_test.cpp
