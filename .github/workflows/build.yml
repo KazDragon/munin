@@ -144,7 +144,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Post coverage to Codacy
-        if: matrix.config == 'coverage' && (github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork)
+        if: matrix.config == 'coverage' && github.event_name != 'pull_request' && github.repository == 'KazDragon/munin'
         uses: codacy/codacy-coverage-reporter-action@v1
         with:
           project-token: ${{ secrets.CODACY_PROJECT_TOKEN }}
