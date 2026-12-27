@@ -1,5 +1,5 @@
 #pragma once
-#include "munin/detail/line_content.hpp"
+#include "munin/detail/reader_documents.hpp"
 #include "munin/scrolling_lines.hpp"
 
 namespace munin {
@@ -18,10 +18,9 @@ private:
     {
         return !rows_.get().empty();
     }
-    row headings_;
+
     void do_set_model(std::shared_ptr<model_base const> source) override;
-    detail::line_content<row> rows_{
-        [this](bool appended) { refresh_content(appended); }};
+    detail::table_document rows_;
 };
 /// Follow a non-null rows model. Appending items preserves the passage.
 /// Other changes reset to the start. Equal replacements retain the passage.

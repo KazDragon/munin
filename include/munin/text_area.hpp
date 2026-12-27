@@ -7,6 +7,7 @@
 #include <memory>
 
 namespace munin {
+class text_document;
 
 //* =========================================================================
 /// A component that represents a text area.
@@ -21,6 +22,8 @@ public:
     /// \brief Constructor
     //* =====================================================================
     text_area();
+    /// Share a non-null multiline document with a view-local layout and caret.
+    explicit text_area(std::shared_ptr<text_document> document);
 
     //* =====================================================================
     /// \brief Destructor

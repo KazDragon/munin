@@ -103,3 +103,40 @@ TEST_F(
     EXPECT_EQ(publications, 1);
     EXPECT_EQ(viewport_->get_vertical_range()->snapshot()->offset, 2);
 }
+TEST_F(a_viewport, anchors_logical_rows_only_on_explicit_vertical_navigation)
+{
+    struct anchor final : munin::viewport::vertical_anchor
+    {
+        int row = 0;
+        int scale = 1;
+        void remember(terminalpp::coordinate_type offset) override
+        {
+            row = offset / scale;
+        }
+        terminalpp::coordinate_type resolve() const override
+        {
+            return row * scale;
+        }
+    };
+    terminalpp::extent extent{10, 12};
+    ON_CALL(*tracked_component_, do_get_preferred_size())
+        .WillByDefault(testing::ReturnPointee(&extent));
+    auto strategy = std::make_unique<anchor>();
+    auto &policy = *strategy;
+    viewport_->set_vertical_anchor(std::move(strategy));
+    viewport_->set_size({5, 4});
+    auto range = viewport_->get_vertical_range();
+    range->set_offset(4);
+    EXPECT_EQ(policy.row, 4);
+    viewport_->set_size({5, 14});
+    EXPECT_EQ(*range->snapshot(), (munin::range_state{12, 14, 0}));
+    viewport_->get_horizontal_range()->set_offset(2);
+    EXPECT_EQ(policy.row, 4);
+    policy.scale = 2;
+    viewport_->set_size({5, 3});
+    EXPECT_EQ(range->snapshot()->offset, 8);
+    viewport_->set_vertical_anchor(nullptr);
+    range->set_offset(3);
+    viewport_->set_size({5, 4});
+    EXPECT_EQ(range->snapshot()->offset, 3);
+}

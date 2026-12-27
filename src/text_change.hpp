@@ -19,6 +19,6 @@ struct text_change
     terminalpp::string text_{};
     std::shared_ptr<edit_origin const> origin_{};
     bool undo_excess_ = false;
-    void apply(text_state &state, std::size_t limit);
+    void apply(text_state &state, std::size_t limit, bool multiline = false);
 };
 }  // namespace munin::detail

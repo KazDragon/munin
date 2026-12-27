@@ -11,7 +11,8 @@ namespace {
 class default_text_document final : public text_document
 {
 public:
-    explicit default_text_document(std::size_t limit) : text_document(limit)
+    explicit default_text_document(std::size_t limit, bool multiline = false)
+      : text_document(limit, multiline)
     {
     }
 
@@ -33,7 +34,8 @@ private:
 };
 }  // namespace
 
-void detail::text_change::apply(text_state &state, std::size_t limit)
+void detail::text_change::apply(
+    text_state &state, std::size_t limit, bool multiline)
 {
     auto &content = state.content_;
     position_ = std::clamp(
@@ -54,9 +56,10 @@ void detail::text_change::apply(text_state &state, std::size_t limit)
             terminalpp::string accepted;
             for (auto const &element : text_)
             {
-                if (!is_printable(element.glyph_)
-                    || element.glyph_.character_
-                           <= terminalpp::detail::ascii::esc)
+                if (!multiline
+                    && (!is_printable(element.glyph_)
+                        || element.glyph_.character_
+                               <= terminalpp::detail::ascii::esc))
                     continue;
                 if (limit && content.size() + accepted.size() >= limit)
                     ++state.excess_;
@@ -87,19 +90,26 @@ void detail::text_change::apply(text_state &state, std::size_t limit)
 
 struct text_document::impl
 {
-    explicit impl(std::size_t limit) : limit_(limit)
+    impl(std::size_t limit, bool multiline)
+      : limit_(limit), multiline_(multiline)
     {
     }
     std::size_t limit_;
+    bool multiline_;
     std::deque<detail::text_change> pending_;
 };
 
-text_document::text_document(std::size_t limit)
-  : pimpl_(std::make_unique<impl>(limit))
+text_document::text_document(std::size_t limit, bool multiline)
+  : pimpl_(std::make_unique<impl>(limit, multiline))
 {
 }
 
 text_document::~text_document() = default;
+
+bool text_document::multiline() const
+{
+    return pimpl_->multiline_;
+}
 
 std::size_t text_document::limit() const
 {
@@ -116,7 +126,7 @@ bool text_document::commit(detail::text_change &change)
 {
     auto current = snapshot();
     auto next = *current;
-    change.apply(next, limit());
+    change.apply(next, limit(), pimpl_->multiline_);
     if (next.content_ == current->content_ && next.excess_ == current->excess_)
         return false;
     do_publish(std::move(next));
@@ -172,6 +182,13 @@ std::shared_ptr<text_document> make_text_document(
     terminalpp::string const &text, std::size_t limit)
 {
     auto result = std::make_shared<default_text_document>(limit);
+    result->replace(text);
+    return result;
+}
+std::shared_ptr<text_document> make_multiline_text_document(
+    terminalpp::string const &text)
+{
+    auto result = std::make_shared<default_text_document>(0, true);
     result->replace(text);
     return result;
 }

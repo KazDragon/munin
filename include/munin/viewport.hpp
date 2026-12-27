@@ -12,6 +12,17 @@ namespace munin {
 class MUNIN_EXPORT viewport : public basic_component
 {
 public:
+    /// Preserve a source passage across layout changes. Only explicit range
+    /// movement changes the request. resolve() may return an unclamped offset.
+    struct vertical_anchor
+    {
+        virtual ~vertical_anchor() = default;
+        virtual void remember(terminalpp::coordinate_type offset) = 0;
+        [[nodiscard]] virtual terminalpp::coordinate_type resolve() const = 0;
+    };
+    /// Use preferred content height (excluding padding) and a logical anchor.
+    /// Pass nullptr to resume ordinary cursor and range tracking.
+    void set_vertical_anchor(std::unique_ptr<vertical_anchor> anchor);
     /// Access this view's vertical scrolling state.
     [[nodiscard]] std::shared_ptr<bounded_range> get_vertical_range() const;
     /// Replace the vertical binding and synchronise immediately.

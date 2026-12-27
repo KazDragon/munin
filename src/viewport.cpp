@@ -243,12 +243,20 @@ struct viewport::impl
     };
     axis_binding horizontal_;
     axis_binding vertical_;
+    std::unique_ptr<vertical_anchor> anchor_;
+    void set_anchor(std::unique_ptr<vertical_anchor> anchor)
+    {
+        anchor_ = std::move(anchor);
+        if (allocated_) update_anchor_position();
+    }
 
     void subscribe(axis_binding &axis, std::shared_ptr<bounded_range> range)
     {
         auto next = range->observe([this, &axis] {
             if (publishing_) return;
             axis.manual = true;
+            if (anchor_ && &axis == &vertical_)
+                anchor_->remember(axis.range->snapshot()->offset);
             refresh();
         });
         axis.connection = std::move(next);
@@ -282,8 +290,14 @@ struct viewport::impl
         auto y = vertical_.range;
         bool const changed_x = x->install(
             horizontal_.geometry(content.width_, size.width_, cursor.x_));
-        bool const changed_y = y->install(
-            vertical_.geometry(content.height_, size.height_, cursor.y_));
+        auto vertical =
+            vertical_.geometry(content.height_, size.height_, cursor.y_);
+        if (anchor_)
+        {
+            vertical.extent = tracked_component_->get_preferred_size().height_;
+            vertical.offset = anchor_->resolve();
+        }
+        bool const changed_y = y->install(vertical);
         refresh();
         publishing_ = true;
         BOOST_SCOPE_EXIT_ALL(this)
@@ -426,6 +440,11 @@ viewport::viewport(
 // DESTRUCTOR
 // ==========================================================================
 viewport::~viewport() = default;
+
+void viewport::set_vertical_anchor(std::unique_ptr<vertical_anchor> anchor)
+{
+    pimpl_->set_anchor(std::move(anchor));
+}
 
 // ==========================================================================
 // GET_ANCHOR_BOUNDS

@@ -1,5 +1,5 @@
 #pragma once
-#include "munin/detail/line_content.hpp"
+#include "munin/detail/reader_documents.hpp"
 #include "munin/scrolling_lines.hpp"
 
 namespace munin {
@@ -12,7 +12,7 @@ public:
 private:
     void layout_lines(std::size_t width) override;
     void do_set_model(std::shared_ptr<model_base const> source) override;
-    detail::line_content<std::string> paragraphs_{
+    detail::paragraph_document paragraphs_{
         [this](bool appended) { refresh_content(appended); }};
 };
 /// Follow a non-null paragraph model. Appending items preserves the passage.
