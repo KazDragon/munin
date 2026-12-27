@@ -1,6 +1,7 @@
 #include "assert_similar.hpp"
 #include "redraw.hpp"
 #include "text_area_test.hpp"
+#include "../../../src/editor_view.hpp"
 
 #include <munin/edit.hpp>
 #include <munin/render_surface.hpp>
@@ -372,4 +373,122 @@ TEST(
     editor.insert_text("!"_ts);
     EXPECT_EQ(editor.get_text(), "ab!\nc"_ts);
     EXPECT_EQ(editor.get_caret_position(), 3);
+}
+TEST(shared_text_areas, keep_long_histories_current_across_local_edits)
+{
+    auto doc = munin::make_multiline_text_document();
+    munin::text_area a(doc), b(doc);
+    a.set_size({4, 3});
+    b.set_size({12, 4});
+    for (int i = 0; i < 500; ++i) doc->append("abcdefgh\n"_ts);
+    EXPECT_EQ(1001, a.get_preferred_size().height_);
+    EXPECT_EQ(501, b.get_preferred_size().height_);
+    auto old = doc->snapshot();
+    doc->insert(2250, "X\n"_ts);
+    EXPECT_EQ(1002, a.get_preferred_size().height_);
+    doc->erase(2251);
+    EXPECT_EQ(1002, a.get_preferred_size().height_);
+    doc->backspace(2251);
+    EXPECT_EQ(old->content_, a.get_text());
+    EXPECT_EQ(501, b.get_preferred_size().height_);
+}
+
+TEST(a_multiline_layout, reads_only_new_cells_on_append)
+{
+    munin::detail::text_layout layout;
+    int reads = 0;
+    auto read = [&](int) {
+        ++reads;
+        return terminalpp::element{'x'};
+    };
+    layout.rebuild(10000, 10, read);
+    reads = 0;
+    layout.splice(10000, 0, 3, 10003, 10, read);
+    EXPECT_EQ(3, reads);
+    EXPECT_EQ(1001, layout.height());
+}
+TEST(shared_text_areas, local_edits_match_complete_reflow_at_every_boundary)
+{
+    for (int width : {0, 1, 2, 3, 6})
+    {
+        for (int p = 0; p <= 8; ++p)
+        {
+            auto doc = munin::make_multiline_text_document("ab\ncde\nf"_ts);
+            munin::text_area area(doc);
+            area.set_size({width, 10});
+            auto check = [&] {
+                munin::text_area fresh(doc);
+                fresh.set_size({width, 10});
+                ASSERT_EQ(
+                    fresh.get_preferred_size(), area.get_preferred_size());
+                for (int i = 0; i <= area.get_length(); ++i)
+                {
+                    area.set_caret_position(i);
+                    fresh.set_caret_position(i);
+                    EXPECT_EQ(
+                        fresh.get_cursor_position(),
+                        area.get_cursor_position());
+                }
+            };
+            doc->insert(p, "x\ny"_ts);
+            check();
+            doc->erase(p + 1);
+            check();
+            doc->erase(p + 2);
+            check();
+        }
+    }
+}
+TEST(
+    shared_text_areas, rebind_even_equal_content_and_detach_only_the_raw_setter)
+{
+    auto first = munin::make_multiline_text_document("one");
+    auto next = munin::make_multiline_text_document("one");
+    auto area = munin::make_text_area_from_document(first);
+    auto peer = munin::make_text_area_from_document(next);
+    EXPECT_EQ(area, (area | munin::with_text_document{next}));
+    EXPECT_THROW(area->set_text_document(nullptr), std::invalid_argument);
+    EXPECT_THROW(
+        area->set_text_document(munin::make_text_document()),
+        std::invalid_argument);
+    next->append(" two");
+    EXPECT_EQ("one two"_ts, area->get_text());
+    area->set_text("private");
+    area->insert_text("!"_ts);
+    EXPECT_EQ("!private"_ts, area->get_text());
+    EXPECT_EQ("one two"_ts, peer->get_text());
+    EXPECT_EQ("one"_ts, first->snapshot()->content_);
+}
+TEST(shared_text_areas, recover_when_an_earlier_observer_interrupts_delivery)
+{
+    auto doc = munin::make_multiline_text_document("a\nb\nc");
+    auto observer =
+        doc->observe([] { throw std::runtime_error("interrupted"); });
+    munin::text_area area(doc);
+    area.set_size({4, 4});
+    EXPECT_THROW(doc->replace("abc"), std::runtime_error);
+    observer.disconnect();
+    doc->append("d");
+    EXPECT_EQ(2, area.get_preferred_size().height_);
+    area.set_caret_position(4);
+    EXPECT_EQ((terminalpp::point{0, 1}), area.get_cursor_position());
+}
+TEST(shared_text_areas, draw_current_cells_during_earlier_observer_delivery)
+{
+    auto doc = munin::make_multiline_text_document("ab\ncd");
+    terminalpp::canvas canvas({4, 2});
+    munin::render_surface surface(canvas);
+    std::shared_ptr<munin::text_area> area;
+    auto observer = doc->observe([&] {
+        area->draw(
+            surface,
+            {
+                {},
+                {4, 2}
+        });
+    });
+    area = munin::make_text_area_from_document(doc);
+    area->set_size({4, 2});
+    doc->replace("wxyz!");
+    EXPECT_EQ(terminalpp::glyph('!'), canvas[0][1].glyph_);
 }

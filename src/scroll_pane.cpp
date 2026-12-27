@@ -97,6 +97,15 @@ std::shared_ptr<scroll_pane> make_scroll_pane(
     return std::make_shared<scroll_pane>(inner_component, std::move(strategy));
 }
 
+// ==========================================================================
+// SET_VERTICAL_ANCHOR
+// ==========================================================================
+void scroll_pane::set_vertical_anchor(
+    std::unique_ptr<viewport::vertical_anchor> anchor)
+{
+    pimpl_->viewport_->set_vertical_anchor(std::move(anchor));
+}
+
 std::shared_ptr<bounded_range> scroll_pane::get_horizontal_range() const
 {
     return pimpl_->viewport_->get_horizontal_range();

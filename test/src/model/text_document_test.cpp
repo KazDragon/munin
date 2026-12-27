@@ -70,3 +70,24 @@ TEST(a_text_document, discards_pending_operations_when_an_observer_throws)
     doc->insert(1, "b");
     EXPECT_EQ("ab", terminalpp::to_string(doc->snapshot()->content_));
 }
+TEST(
+    a_multiline_document,
+    queues_appends_at_the_latest_end_and_retains_snapshots)
+{
+    auto doc = munin::make_multiline_text_document("a");
+    auto first = doc->snapshot();
+    int calls = 0;
+    auto connection = doc->observe([&] {
+        if (++calls == 1)
+        {
+            doc->append("c");
+            doc->append("d");
+            EXPECT_EQ("ab", terminalpp::to_string(doc->snapshot()->content_));
+        }
+    });
+    doc->append("");
+    doc->append("b");
+    EXPECT_EQ(3, calls);
+    EXPECT_EQ("abcd", terminalpp::to_string(doc->snapshot()->content_));
+    EXPECT_EQ("a", terminalpp::to_string(first->content_));
+}

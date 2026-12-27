@@ -2,12 +2,14 @@
 
 #include "editor_view.hpp"
 #include "text_change.hpp"
+#include "munin/scroll_pane.hpp"
 
 #include <terminalpp/mouse.hpp>
 #include <terminalpp/virtual_key.hpp>
 
 #include <algorithm>
 #include <memory>
+#include <optional>
 #include <utility>
 
 using namespace terminalpp::literals;  // NOLINT
@@ -19,24 +21,114 @@ namespace munin {
 // ==========================================================================
 struct text_area::impl : detail::editor_view<detail::text_layout>
 {
+    // An absent position means follow the tail. Range clamping during
+    // resize must never overwrite the requested passage.
+    struct reading_position
+    {
+        impl &view_;
+        std::weak_ptr<scroll_pane> pane_;
+        std::optional<text_index> passage_;
+        reading_position(impl &view, std::shared_ptr<scroll_pane> const &pane)
+          : view_(view), pane_(pane)
+        {
+        }
+        void remember(terminalpp::coordinate_type offset)
+        {
+            auto pane = pane_.lock();
+            if (!pane) return;
+            if (offset
+                == pane->get_vertical_range()->snapshot()->maximum_offset())
+                passage_.reset();
+            else
+                passage_ = view_.layout_.position_at({0, offset}, view_.width_);
+        }
+        terminalpp::coordinate_type resolve() const
+        {
+            return passage_
+                     ? view_.layout_.location_of(*passage_, view_.width_).y_
+                     : view_.layout_.height();
+        }
+        void reconcile(detail::text_change const *change)
+        {
+            if (!passage_) return;
+            if (!change || change->action_ == detail::text_change::replace)
+            {
+                passage_ = 0;
+            }
+            // Appending to an empty document has no existing cell to move.
+            else if (
+                *passage_ >= change->start_
+                && change->start_ < view_.get_length() - change->inserted_
+                                        + change->removed_)
+            {
+                *passage_ =
+                    std::max(change->start_, *passage_ - change->removed_)
+                    + change->inserted_;
+            }
+        }
+        void reveal(terminalpp::coordinate_type row)
+        {
+            auto pane = pane_.lock();
+            if (!pane) return;
+            auto range = pane->get_vertical_range()->snapshot();
+            if (range->visible_span <= 0) return;
+            auto top = std::min(
+                resolve(),
+                std::max(0, view_.layout_.height() - range->visible_span));
+            auto offset = std::clamp(top, row - range->visible_span + 1, row);
+            if (offset != top)
+                passage_ = view_.layout_.position_at({0, offset}, view_.width_);
+        }
+    };
+    std::weak_ptr<reading_position> reading_;
+    struct anchor final : viewport::vertical_anchor
+    {
+        std::shared_ptr<reading_position> position_;
+        explicit anchor(std::shared_ptr<reading_position> position)
+          : position_(std::move(position))
+        {
+        }
+        void remember(terminalpp::coordinate_type offset) override
+        {
+            position_->remember(offset);
+        }
+        terminalpp::coordinate_type resolve() const override
+        {
+            return position_->resolve();
+        }
+    };
     impl(text_area &self, std::shared_ptr<text_document> document) : self_(self)
+    {
+        subscribe(std::move(document));
+        layout_text();
+    }
+    void subscribe(std::shared_ptr<text_document> document)
     {
         bind(std::move(document), true, [this](auto change) {
             refresh(change);
         });
-        layout_text();
+    }
+    void rebind(std::shared_ptr<text_document> document)
+    {
+        subscribe(std::move(document));
+        layout_.source_ = nullptr;
+        refresh(nullptr);
     }
     auto get_preferred_size() const
     {
         return terminalpp::extent{width_, layout_.height()};
     }
-    auto get_length() const
+    text_index get_length() const
     {
-        return static_cast<text_index>(document_->snapshot()->content_.size());
+        return static_cast<text_index>(
+            layout_.source_ ? layout_.source_->cells_.size()
+                            : layout_.fallback_->content_.size());
     }
     void set_caret_position(text_index index)
     {
         seek(index, get_length());
+        if (auto reading = reading_.lock())
+            reading->reveal(layout_.location_of(caret_position_, width_).y_);
         update_cursor_position();
     }
     void set_cursor_position(terminalpp::point position)
@@ -75,12 +167,36 @@ struct text_area::impl : detail::editor_view<detail::text_layout>
     }
 
     // ======================================================================
-    // RESIZE
+    // SYNCHRONISE
     // ======================================================================
+    // A sibling can trigger synchronous painting before this binding's slot.
+    // Bring row boundaries forward once, leaving notifications to the slot.
+    void synchronise()
+    {
+        auto source = layout_.source_;
+        if (!source || revision_ == source->revision_) return;
+        auto change = active_edit();
+        if (source->revision_ != revision_ + 1) change = nullptr;
+        if (change && change->action_ != detail::text_change::replace)
+        {
+            layout_.splice(
+                change->start_,
+                change->removed_,
+                change->inserted_,
+                get_length(),
+                width_,
+                [this](auto index) { return layout_.read(index); });
+            revision_ = source->revision_;
+        }
+        else
+            layout_text();
+        if (auto reading = reading_.lock()) reading->reconcile(change);
+    }
+
     void resize(terminalpp::extent size)
     {
-        width_ = size.width_;
-        layout_text();
+        synchronise();
+        if (std::exchange(width_, size.width_) != size.width_) layout_text();
         update_cursor_position();
     }
 
@@ -90,7 +206,13 @@ private:
     // ======================================================================
     void layout_text()
     {
-        layout_.reflow(document_->snapshot()->content_, width_);
+        layout_.source_ =
+            dynamic_cast<detail::multiline_document const *>(document_.get());
+        revision_ = layout_.source_ ? layout_.source_->revision_ : 0;
+        layout_.fallback_ = layout_.source_ ? nullptr : document_->snapshot();
+        layout_.rebuild(get_length(), width_, [this](auto index) {
+            return layout_.read(index);
+        });
     }
     void update_cursor_position()
     {
@@ -99,9 +221,19 @@ private:
     }
     void refresh(detail::text_change const *change)
     {
-        layout_text();
+        if (layout_.source_)
+            synchronise();
+        else
+        {
+            layout_text();
+            if (auto reading = reading_.lock()) reading->reconcile(nullptr);
+        }
         seek(position_after(change), get_length());
         auto next = layout_.location_of(caret_position_, width_);
+        if (auto reading = reading_.lock())
+        {
+            if (change && change->origin_ == origin_) reading->reveal(next.y_);
+        }
         if (std::exchange(cursor_position_, next) != next)
             self_.on_cursor_position_changed();
         self_.on_preferred_size_changed();
@@ -252,6 +384,7 @@ private:
         }
     }
 
+    std::size_t revision_ = 0;
     text_area &self_;
     terminalpp::coordinate_type width_ = 0;
 };
@@ -271,6 +404,22 @@ text_area::text_area(std::shared_ptr<text_document> document)
 // DESTRUCTOR
 // ==========================================================================
 text_area::~text_area() = default;
+
+// ==========================================================================
+// SET_TEXT_DOCUMENT
+// ==========================================================================
+void text_area::set_text_document(std::shared_ptr<text_document> document)
+{
+    pimpl_->rebind(std::move(document));
+}
+
+// ==========================================================================
+// SET_TEXT
+// ==========================================================================
+void text_area::set_text(terminalpp::string const &text)
+{
+    set_text_document(make_multiline_text_document(text));
+}
 
 // ==========================================================================
 // GET_CARET_POSITION
@@ -375,6 +524,7 @@ bool text_area::do_get_cursor_state() const
 void text_area::do_draw(
     render_surface &surface, terminalpp::rectangle const &region) const
 {
+    pimpl_->synchronise();
     pimpl_->draw(surface, region);
 }
 
@@ -404,6 +554,32 @@ nlohmann::json text_area::do_to_json() const
 std::shared_ptr<text_area> make_text_area()
 {
     return std::make_shared<text_area>();
+}
+
+// ==========================================================================
+// MAKE_TEXT_AREA_FROM_DOCUMENT
+// ==========================================================================
+std::shared_ptr<text_area> make_text_area_from_document(
+    std::shared_ptr<text_document> document)
+{
+    return std::make_shared<text_area>(std::move(document));
+}
+
+// ==========================================================================
+// MAKE_TRANSCRIPT_PANE
+// ==========================================================================
+std::shared_ptr<scroll_pane> make_transcript_pane(
+    std::shared_ptr<text_area> const &area)
+{
+    if (!area) throw std::invalid_argument("A transcript needs a text area");
+    auto pane =
+        make_scroll_pane(area, make_vertical_viewport_resize_strategy());
+    auto reading = std::make_shared<text_area::impl::reading_position>(
+        *area->pimpl_, pane);
+    area->pimpl_->reading_ = reading;
+    pane->set_vertical_anchor(
+        std::make_unique<text_area::impl::anchor>(std::move(reading)));
+    return pane;
 }
 
 }  // namespace munin

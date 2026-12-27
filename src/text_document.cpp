@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <deque>
+#include <limits>
 
 namespace munin {
 namespace {
@@ -88,6 +89,41 @@ void detail::text_change::apply(
     }
 }
 
+bool detail::multiline_document::edit(text_change &change)
+{
+    auto &pos = change.position_;
+    auto length = static_cast<text_index>(cells_.size());
+    pos = std::clamp(pos, 0, length);
+    change.start_ = pos;
+    switch (change.action_)
+    {
+        case text_change::replace:
+            if (std::ranges::equal(cells_, change.text_)) return false;
+            do_publish({std::move(change.text_)});
+            return true;
+        case text_change::insert:
+            if (change.text_.empty()) return false;
+            cells_.insert(
+                cells_.begin() + pos, change.text_.begin(), change.text_.end());
+            change.inserted_ = static_cast<text_index>(change.text_.size());
+            pos += change.inserted_;
+            break;
+        case text_change::backspace:
+            if (!pos) return false;
+            change.start_ = --pos;
+            [[fallthrough]];
+        case text_change::erase:
+            if (pos == length) return false;
+            cells_.erase(cells_.begin() + pos);
+            change.removed_ = 1;
+            break;
+    }
+    ++revision_;
+    flat_.reset();
+    changed_();
+    return true;
+}
+
 struct text_document::impl
 {
     impl(std::size_t limit, bool multiline)
@@ -124,6 +160,8 @@ detail::text_change const *text_document::current_change() const
 
 bool text_document::commit(detail::text_change &change)
 {
+    if (auto *source = dynamic_cast<detail::multiline_document *>(this))
+        return source->edit(change);
     auto current = snapshot();
     auto next = *current;
     change.apply(next, limit(), pimpl_->multiline_);
@@ -168,6 +206,14 @@ void text_document::insert(text_index position, terminalpp::string const &text)
     apply({detail::text_change::insert, position, text});
 }
 
+// ==========================================================================
+// APPEND
+// ==========================================================================
+void text_document::append(terminalpp::string const &text)
+{
+    insert(std::numeric_limits<text_index>::max(), text);
+}
+
 void text_document::backspace(text_index position)
 {
     apply({detail::text_change::backspace, position});
@@ -188,7 +234,7 @@ std::shared_ptr<text_document> make_text_document(
 std::shared_ptr<text_document> make_multiline_text_document(
     terminalpp::string const &text)
 {
-    auto result = std::make_shared<default_text_document>(0, true);
+    auto result = std::make_shared<detail::multiline_document>();
     result->replace(text);
     return result;
 }

@@ -23,43 +23,88 @@ struct document_cursor
     }
 };
 
-// Line starts and cells are built together. An exact-width line reserves
-// a following insertion point, which an immediate newline also occupies.
+// Row boundaries are local to the allocation. Cells stay in the document.
 class text_layout
 {
     struct row
     {
-        coordinate start;
-        terminalpp::string cells;
+        coordinate start = 0, length = 0;
     };
-    std::vector<row> rows_{
-        {0, {}}
-    };
+    std::vector<row> rows_{row{}};
 
 public:
-    void reflow(terminalpp::string const &text, coordinate width)
+    multiline_document const *source_ = nullptr;
+    std::shared_ptr<text_state const> fallback_;
+    auto const &read(coordinate index) const
     {
-        rows_.assign(1, row{0, {}});
-        coordinate index = 0;
-        bool wrapped = false;
-        for (auto const &cell : text)
+        return source_ ? source_->cells_[index] : fallback_->content_[index];
+    }
+    template <class Read>
+    void rebuild(coordinate size, coordinate width, Read read_cell)
+    {
+        rows_.assign(1, row{});
+        splice(0, 0, size, size, width, read_cell);
+    }
+    template <class Read>
+    void splice(
+        coordinate start,
+        coordinate removed,
+        coordinate inserted,
+        coordinate size,
+        coordinate width,
+        Read read_cell)
+    {
+        auto delta = inserted - removed;
+        auto first = location_of(start, 0).y_;
+        // Resume at the edit point, including an exact-width insertion row.
+        auto current = rows_[first];
+        current.length = start - current.start;
+        bool wrapped = first > 0 && width > 0 && !current.length
+                    && rows_[first - 1].length == width
+                    && rows_[first - 1].start + width == start;
+        std::vector<row> replacement;
+        if (width > 0 && current.length == width)
         {
-            ++index;
-            if (cell.glyph_.character_ == '\n')
-            {
-                if (wrapped)
-                    rows_.back().start = index;
-                else
-                    rows_.push_back({index, {}});
-                wrapped = false;
-                continue;
-            }
-            rows_.back().cells += cell;
-            wrapped =
-                width > 0
-                && rows_.back().cells.size() == static_cast<std::size_t>(width);
-            if (wrapped) rows_.push_back({index, {}});
+            replacement.push_back(current);
+            current = {start, 0};
+            wrapped = true;
         }
+        coordinate end = start;
+        for (; end < size;)
+        {
+            auto newline = read_cell(end++).glyph_.character_ == '\n';
+            if (newline)
+            {
+                if (!wrapped) replacement.push_back(current);
+                current = {end, 0};
+                wrapped = false;
+                // The next unchanged hard line starts a reusable suffix.
+                if (end > start + inserted) break;
+            }
+            else
+            {
+                wrapped = ++current.length == width;
+                if (wrapped)
+                {
+                    replacement.push_back(current);
+                    current = {end, 0};
+                }
+            }
+        }
+        auto last = rows_.end();
+        if (end < size)
+        {
+            last = std::lower_bound(
+                rows_.begin() + first,
+                rows_.end(),
+                end - delta,
+                [](row const &line, coordinate p) { return line.start < p; });
+            for (auto it = last; it != rows_.end(); ++it) it->start += delta;
+        }
+        else
+            replacement.push_back(current);
+        auto where = rows_.erase(rows_.begin() + first, last);
+        rows_.insert(where, replacement.begin(), replacement.end());
     }
     coordinate height() const
     {
@@ -67,10 +112,9 @@ public:
     }
     terminalpp::element cell(coordinate x, coordinate y) const
     {
-        if (y >= height()
-            || x >= static_cast<coordinate>(rows_[y].cells.size()))
+        if (y >= height() || x >= rows_[y].length)
             return terminalpp::element{' '};
-        return rows_[y].cells[x];
+        return read(rows_[y].start + x);
     }
     terminalpp::point location_of(coordinate index, coordinate width) const
     {
@@ -89,8 +133,7 @@ public:
     coordinate position_at(terminalpp::point point, coordinate width) const
     {
         auto const &line = rows_[std::clamp(point.y_, 0, height() - 1)];
-        auto last = std::min(
-            std::max(0, width - 1), static_cast<coordinate>(line.cells.size()));
+        auto last = std::min(std::max(0, width - 1), line.length);
         return line.start + std::clamp(point.x_, 0, last);
     }
 };
@@ -160,6 +203,10 @@ struct editor_view : document_view<Layout>, document_cursor
     auto get_cursor_position() const
     {
         return cursor_position_;
+    }
+    auto active_edit() const
+    {
+        return document_->current_change();
     }
     auto position_after(text_change const *change) const
     {

@@ -1,13 +1,19 @@
 #pragma once
 
 #include "munin/basic_component.hpp"
+#include "munin/scroll_pane.hpp"
+#include "munin/text_document.hpp"
 
 #include <terminalpp/string.hpp>
 
 #include <memory>
 
 namespace munin {
-class text_document;
+/// Follow the tail until scrolled back. Reflow preserves a logical passage.
+/// Replacing content resets history to the start. Clearing retains follow
+/// intent.
+MUNIN_EXPORT std::shared_ptr<scroll_pane> make_transcript_pane(
+    std::shared_ptr<text_area> const &area);
 
 //* =========================================================================
 /// A component that represents a text area.
@@ -29,6 +35,10 @@ public:
     /// \brief Destructor
     //* =====================================================================
     ~text_area() override;
+    /// Change this view's source, retaining its caret where valid.
+    void set_text_document(std::shared_ptr<text_document> document);
+    /// Detach this view onto private writable multiline text.
+    void set_text(terminalpp::string const &text);
 
     //* =====================================================================
     /// \brief Returns the position of the caret.
@@ -125,6 +135,8 @@ protected:
     [[nodiscard]] nlohmann::json do_to_json() const override;
 
 private:
+    friend std::shared_ptr<scroll_pane> make_transcript_pane(
+        std::shared_ptr<text_area> const &area);
     struct impl;
     std::unique_ptr<impl> pimpl_;
 };
@@ -135,4 +147,7 @@ private:
 MUNIN_EXPORT
 std::shared_ptr<text_area> make_text_area();
 
+/// Construct a view of an existing multiline document.
+MUNIN_EXPORT std::shared_ptr<text_area> make_text_area_from_document(
+    std::shared_ptr<text_document> document);
 }  // namespace munin

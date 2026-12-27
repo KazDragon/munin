@@ -33,17 +33,22 @@ struct viewport::impl
     {
         subscribe(horizontal_, make_bounded_range());
         subscribe(vertical_, make_bounded_range());
-        tracked_component_->on_preferred_size_changed.connect(
-            [this] { on_tracked_component_preferred_size_changed(); });
-        tracked_component_->on_cursor_state_changed.connect(
+        subscriptions_[0] =
+            tracked_component_->on_preferred_size_changed.connect(
+                [this] { on_tracked_component_preferred_size_changed(); });
+        subscriptions_[1] = tracked_component_->on_cursor_state_changed.connect(
             self_.on_cursor_state_changed);
-        tracked_component_->on_cursor_position_changed.connect(
-            [this] { on_tracked_component_cursor_position_changed(); });
-        tracked_component_->on_redraw.connect([this](auto const &regions) {
-            this->on_tracked_component_redraw(regions);
-        });
-        tracked_component_->on_focus_set.connect(self_.on_focus_set);
-        tracked_component_->on_focus_lost.connect(self_.on_focus_lost);
+        subscriptions_[2] =
+            tracked_component_->on_cursor_position_changed.connect(
+                [this] { on_tracked_component_cursor_position_changed(); });
+        subscriptions_[3] =
+            tracked_component_->on_redraw.connect([this](auto const &regions) {
+                this->on_tracked_component_redraw(regions);
+            });
+        subscriptions_[4] =
+            tracked_component_->on_focus_set.connect(self_.on_focus_set);
+        subscriptions_[5] =
+            tracked_component_->on_focus_lost.connect(self_.on_focus_lost);
     }
 
     // ======================================================================
@@ -324,7 +329,7 @@ struct viewport::impl
         cursor_clipped_ = (horizontal_.manual
                            && (cursor_position_.x_ < 0
                                || cursor_position_.x_ >= x->visible_span))
-                       || (vertical_.manual
+                       || ((vertical_.manual || anchor_)
                            && (cursor_position_.y_ < 0
                                || cursor_position_.y_ >= y->visible_span));
         if (old_anchor != anchor_bounds_)
@@ -411,6 +416,7 @@ private:
     viewport &self_;
     std::unique_ptr<viewport::resize_strategy> resize_strategy_;
     std::shared_ptr<component> tracked_component_;
+    boost::signals2::scoped_connection subscriptions_[6];
     terminalpp::rectangle anchor_bounds_;
     terminalpp::point cursor_position_;
 };

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "munin/basic_component.hpp"
+#include "munin/text_document.hpp"
 
 #include <terminalpp/string.hpp>
 
@@ -139,19 +140,6 @@ public:
 /// Create an editor following a writable document.
 MUNIN_EXPORT std::shared_ptr<edit> make_edit_from_document(
     std::shared_ptr<text_document> document);
-/// Bind a writable document while preserving the concrete editor type.
-struct with_text_document
-{
-    template <typename Editor>
-        requires std::derived_from<Editor, edit>
-    friend std::shared_ptr<Editor> operator|(
-        std::shared_ptr<Editor> const &field, with_text_document const &binding)
-    {
-        field->set_text_document(binding.document_);
-        return field;
-    }
-    std::shared_ptr<text_document> document_;
-};
 class MUNIN_EXPORT password_edit final : public line_edit
 {
 public:

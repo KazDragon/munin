@@ -4,6 +4,7 @@
 
 #include <terminalpp/string.hpp>
 
+#include <concepts>
 #include <cstdint>
 
 namespace munin {
@@ -39,6 +40,8 @@ public:
     void replace(terminalpp::string const &text);
     /// Empty every bound view without disconnecting any of them.
     void clear();
+    /// Insert at the end when this operation reaches the front of the queue.
+    void append(terminalpp::string const &text);
     /// Insert elements according to the document's input rules at a position
     /// clamped to the retained text.
     void insert(text_index position, terminalpp::string const &text);
@@ -67,4 +70,21 @@ MUNIN_EXPORT std::shared_ptr<text_document> make_text_document(
 /// Unbounded styled text including explicit line breaks.
 MUNIN_EXPORT std::shared_ptr<text_document> make_multiline_text_document(
     terminalpp::string const &text = {});
+class edit;
+class text_area;
+/// Bind a writable document while preserving the concrete editor type.
+struct with_text_document
+{
+    template <typename Editor>
+        requires(
+            std::derived_from<Editor, edit>
+            || std::derived_from<Editor, text_area>)
+    friend std::shared_ptr<Editor> operator|(
+        std::shared_ptr<Editor> const &field, with_text_document const &binding)
+    {
+        field->set_text_document(binding.document_);
+        return field;
+    }
+    std::shared_ptr<text_document> document_;
+};
 }  // namespace munin

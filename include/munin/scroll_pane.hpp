@@ -14,6 +14,8 @@ namespace munin {
 class MUNIN_EXPORT scroll_pane : public framed_component
 {
 public:
+    /// Resolve vertical scrolling through a logical content position.
+    void set_vertical_anchor(std::unique_ptr<viewport::vertical_anchor> anchor);
     /// Access this view's vertical scrolling state.
     [[nodiscard]] std::shared_ptr<bounded_range> get_vertical_range() const;
     /// Replace the vertical binding and synchronise immediately.
