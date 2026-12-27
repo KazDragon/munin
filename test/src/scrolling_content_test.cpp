@@ -144,14 +144,14 @@ TEST(a_reader_range, moves_the_anchor_and_preserves_it_through_fit)
     auto range = reader.get_vertical_range();
     reader.set_content({"abcdefgh"});
     reader.set_size({2, 1});
-    EXPECT_EQ(*range->snapshot(), (munin::range_state{4, 1, 0}));
+    EXPECT_EQ(*range->snapshot(), (munin::range_state{0, 1, 4}));
     int redraws = 0;
     reader.on_redraw.connect([&](auto const &) { ++redraws; });
     range->set_offset(2);
     EXPECT_EQ(redraws, 1);
     check(reader, {"ef"_ts});
     reader.set_size({8, 1});
-    EXPECT_EQ(*range->snapshot(), (munin::range_state{1, 1, 0}));
+    EXPECT_EQ(*range->snapshot(), (munin::range_state{0, 1, 1}));
     reader.set_size({0, 0});
     reader.set_size({3, 1});
     check(reader, {"def"_ts});
@@ -176,12 +176,12 @@ TEST(a_reader_range, excludes_the_heading_and_tracks_keyboard_navigation)
         {"c", "3"}
     });
     t.set_size({3, 1});
-    EXPECT_EQ(*range->snapshot(), (munin::range_state{3, 0, 0}));
+    EXPECT_EQ(*range->snapshot(), (munin::range_state{0, 0, 3}));
     EXPECT_FALSE(t.scrollable());
     t.set_size({3, 3});
     t.set_focus();
     press(t, terminalpp::vk::pgdn);
-    EXPECT_EQ(*range->snapshot(), (munin::range_state{3, 2, 1}));
+    EXPECT_EQ(*range->snapshot(), (munin::range_state{1, 2, 3}));
     t.set_rows({});
     EXPECT_EQ(*range->snapshot(), (munin::range_state{0, 2, 0}));
 }
@@ -223,7 +223,7 @@ TEST(live_rows, update_unfocused_tables_and_clear_only_invalid_cells)
     auto range = large->get_vertical_range();
     large.reset();
     source->set({});
-    range->set({4, 1, 1});
+    range->set({1, 1, 4});
     small->draw(
         surface,
         {

@@ -33,7 +33,7 @@ struct vertical_scrollbar::impl
         terminalpp::coordinate_type height)
     {
         // Legacy callers supply a maximum, with no visible span.
-        range_.bind(make_constant_model(range_state{height, 0, y_position}));
+        range_.bind(make_constant_model(range_state{y_position, 0, height}));
     }
 
     void set_range(std::shared_ptr<bounded_range> range)

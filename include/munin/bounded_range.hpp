@@ -8,9 +8,9 @@ namespace munin {
 /// One visible interval in content coordinates.
 struct MUNIN_EXPORT range_state
 {
-    terminalpp::coordinate_type extent = 0;
-    terminalpp::coordinate_type visible_span = 0;
     terminalpp::coordinate_type offset = 0;
+    terminalpp::coordinate_type visible_span = 0;
+    terminalpp::coordinate_type extent = 0;
     [[nodiscard]] terminalpp::coordinate_type maximum_offset() const;
     bool operator==(range_state const &) const = default;
 };

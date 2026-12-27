@@ -8,7 +8,7 @@
 #include <limits>
 TEST(a_bound_vertical_scrollbar, follows_replacements_without_generating_intent)
 {
-    auto source = munin::make_bounded_range({10, 4, 0});
+    auto source = munin::make_bounded_range({0, 4, 10});
     auto bar = munin::make_vertical_scrollbar_with_range(source);
     bar->set_size({1, 5});
     int clicks = 0;
@@ -47,7 +47,7 @@ TEST(a_bound_vertical_scrollbar, projects_large_ranges_onto_short_tracks)
 {
     auto const maximum =
         std::numeric_limits<terminalpp::coordinate_type>::max();
-    auto source = munin::make_bounded_range({maximum, 1, maximum - 2});
+    auto source = munin::make_bounded_range({maximum - 2, 1, maximum});
     auto bar = munin::make_vertical_scrollbar_with_range(source);
     terminalpp::canvas canvas({1, 5});
     munin::render_surface surface{canvas};

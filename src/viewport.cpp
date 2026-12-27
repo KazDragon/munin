@@ -243,7 +243,7 @@ struct viewport::impl
             auto offset = range->snapshot()->offset;
             if (!manual && span > 0)
                 offset = std::clamp(offset, cursor - span + 1, cursor);
-            return {extent, span, offset};
+            return {offset, span, extent};
         }
     };
     axis_binding horizontal_;

@@ -16,8 +16,8 @@ TEST_F(
     auto y = viewport_->get_vertical_range();
     EXPECT_NE(x, y);
     viewport_->set_size({8, 5});
-    EXPECT_EQ(*x->snapshot(), (munin::range_state{20, 8, 0}));
-    EXPECT_EQ(*y->snapshot(), (munin::range_state{12, 5, 0}));
+    EXPECT_EQ(*x->snapshot(), (munin::range_state{0, 8, 20}));
+    EXPECT_EQ(*y->snapshot(), (munin::range_state{0, 5, 12}));
     x->set_offset(9);
     y->set_offset(4);
     EXPECT_EQ(viewport_->get_anchor_bounds().origin_, terminalpp::point(9, 4));
@@ -57,10 +57,10 @@ TEST_F(a_viewport, binds_independent_ranges_and_detaches_old_sources)
     ON_CALL(*tracked_component_, do_get_preferred_size())
         .WillByDefault(testing::Return(terminalpp::extent{10, 10}));
 
-    auto y = munin::make_bounded_range({20, 5, 8});
+    auto y = munin::make_bounded_range({8, 5, 20});
     viewport_ | munin::with_vertical_range{y};
     viewport_->set_size({4, 4});
-    EXPECT_EQ(*y->snapshot(), (munin::range_state{10, 4, 6}));
+    EXPECT_EQ(*y->snapshot(), (munin::range_state{6, 4, 10}));
     auto next = munin::make_bounded_range(*y->snapshot());
     viewport_->set_vertical_range(next);
     y->set_offset(0);
@@ -71,7 +71,7 @@ TEST_F(a_viewport, binds_independent_ranges_and_detaches_old_sources)
     EXPECT_EQ(next->snapshot()->offset, 0);
     EXPECT_EQ(next->snapshot()->maximum_offset(), 10);
     viewport_.reset();
-    next->set({8, 4, 2});
+    next->set({2, 4, 8});
 }
 
 TEST_F(
@@ -129,7 +129,7 @@ TEST_F(a_viewport, anchors_logical_rows_only_on_explicit_vertical_navigation)
     range->set_offset(4);
     EXPECT_EQ(policy.row, 4);
     viewport_->set_size({5, 14});
-    EXPECT_EQ(*range->snapshot(), (munin::range_state{12, 14, 0}));
+    EXPECT_EQ(*range->snapshot(), (munin::range_state{0, 14, 12}));
     viewport_->get_horizontal_range()->set_offset(2);
     EXPECT_EQ(policy.row, 4);
     policy.scale = 2;

@@ -33,7 +33,7 @@ struct horizontal_scrollbar::impl
         terminalpp::coordinate_type width)
     {
         // Legacy callers supply a maximum, with no visible span.
-        range_.bind(make_constant_model(range_state{width, 0, x_position}));
+        range_.bind(make_constant_model(range_state{x_position, 0, width}));
     }
 
     void set_range(std::shared_ptr<bounded_range> range)
