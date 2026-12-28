@@ -1,5 +1,9 @@
 #include "munin/wrapped_text.hpp"
+
+#include "wrap.hpp"
+
 namespace munin {
+
 void wrapped_text::set_content(std::vector<std::string> paragraphs)
 {
     set_model(make_constant_model(std::move(paragraphs)));
@@ -16,6 +20,20 @@ std::shared_ptr<wrapped_text> make_wrapped_text_from_model(
 
 void wrapped_text::layout_lines(std::size_t width)
 {
-    paragraphs_.layout(width, lines_);
+    for (std::size_t i = 0; i < paragraphs_.get().size(); ++i)
+    {
+        if (i)
+            lines_.push_back({
+                {i, 0},
+                {}
+            });
+        detail::wrap(paragraphs_.get()[i], width, [&](auto offset, auto text) {
+            lines_.push_back({
+                {i, offset + 1},
+                terminalpp::string{text}
+            });
+        });
+    }
 }
+
 }  // namespace munin

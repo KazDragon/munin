@@ -1,7 +1,6 @@
 #pragma once
 #include "munin/basic_component.hpp"
 #include "munin/bounded_range.hpp"
-#include "munin/detail/line.hpp"
 
 #include <terminalpp/string.hpp>
 
@@ -21,8 +20,22 @@ public:
     boost::signals2::signal<void(bool)> on_scrollable_changed;
 
 protected:
-    using line = detail::line;
-    using source_position = detail::source_position;
+    // Source coordinates for the original scrolling_lines extension contract.
+    struct source_position
+    {
+        std::size_t item = 0;
+        std::size_t first = 0;
+        std::size_t second = std::string::npos;
+
+        MUNIN_EXPORT bool at_or_before(source_position const &anchor) const;
+    };
+
+    struct line
+    {
+        source_position offset;
+        terminalpp::string cells;
+    };
+
     virtual void layout_lines(std::size_t width) = 0;
     virtual bool focus_when_fitting() const
     {

@@ -288,13 +288,15 @@ TEST(a_reader_subclass, retains_legacy_extension_points)
         void layout_lines(std::size_t) override
         {
             header_ = "H"_ts;
-            lines_.push_back({
-                {0, 0},
-                "a"_ts
+            lines_.push_back(
+                line{
+                    source_position{0, 0},
+                    "a"_ts
             });
-            lines_.push_back({
-                {1, 0},
-                "b"_ts
+            lines_.push_back(
+                line{
+                    source_position{1, 0},
+                    "b"_ts
             });
         }
         bool focus_when_fitting() const override

@@ -11,7 +11,8 @@
 
 namespace munin {
 // Prefer the first cell unless only the second continues on this line.
-bool detail::source_position::at_or_before(source_position const &anchor) const
+bool scrolling_lines::source_position::at_or_before(
+    source_position const &anchor) const
 {
     if (item != anchor.item) return item < anchor.item;
     return anchor.first != std::string::npos ? first <= anchor.first
