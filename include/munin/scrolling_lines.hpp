@@ -1,7 +1,7 @@
 #pragma once
 #include "munin/basic_component.hpp"
 #include "munin/bounded_range.hpp"
-#include "munin/detail/document_layout.hpp"
+#include "munin/detail/line.hpp"
 
 #include <terminalpp/string.hpp>
 

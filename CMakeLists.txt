@@ -168,7 +168,7 @@ target_sources(munin
         include/munin/detail/algorithm.hpp
         include/munin/detail/json_adaptors.hpp
         include/munin/detail/slider.hpp
-        include/munin/detail/document_layout.hpp
+        include/munin/detail/line.hpp
         include/munin/detail/reader_documents.hpp
         include/munin/detail/line_content.hpp
         include/munin/detail/model_binding.hpp

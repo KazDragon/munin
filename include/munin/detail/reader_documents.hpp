@@ -1,5 +1,5 @@
 #pragma once
-#include "munin/detail/document_layout.hpp"
+#include "munin/detail/line.hpp"
 #include "munin/detail/line_content.hpp"
 
 #include <utility>
