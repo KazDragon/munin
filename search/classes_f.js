@@ -1,6 +1,7 @@
 var searchData=
 [
-  ['text_5farea_0',['text_area',['../classmunin_1_1text__area.html',1,'munin']]],
-  ['titled_5fframe_1',['titled_frame',['../classmunin_1_1titled__frame.html',1,'munin']]],
-  ['toggle_5fbutton_2',['toggle_button',['../classmunin_1_1toggle__button.html',1,'munin']]]
+  ['scroll_5fframe_0',['scroll_frame',['../classmunin_1_1scroll__frame.html',1,'munin']]],
+  ['scroll_5fpane_1',['scroll_pane',['../classmunin_1_1scroll__pane.html',1,'munin']]],
+  ['solid_5fframe_2',['solid_frame',['../classmunin_1_1solid__frame.html',1,'munin']]],
+  ['status_5fbar_3',['status_bar',['../classmunin_1_1status__bar.html',1,'munin']]]
 ];

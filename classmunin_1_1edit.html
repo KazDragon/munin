@@ -24,7 +24,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="raven.jpg"/></td>
   <td id="projectalign">
-   <div id="projectname">Munin<span id="projectnumber">&#160;1.0.1.1</span>
+   <div id="projectname">Munin<span id="projectnumber">&#160;1.0.2.1</span>
    </div>
    <div id="projectbrief">A text-based gui component library built on Terminal++</div>
   </td>
@@ -78,51 +78,64 @@ $(function() {
 <div id="doc-content">
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
+<a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="classmunin_1_1edit-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">munin::edit Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>A component that represents a horizontally-scrolling editable text area.  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="edit_8hpp_source.html">edit.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for munin::edit:</div>
 <div class="dyncontent">
  <div class="center">
   <img src="classmunin_1_1edit.png" usemap="#munin_3A_3Aedit_map" alt=""/>
   <map id="munin_3A_3Aedit_map" name="munin_3A_3Aedit_map">
-<area href="classmunin_1_1line__edit.html" title="A component that represents a horizontally-scrolling editable text area." alt="munin::line_edit" shape="rect" coords="0,112,149,136"/>
 <area href="classmunin_1_1basic__component.html" title="A default implementation of a component. Only do_draw() and do_get_preferred_size() remain unimplemen..." alt="munin::basic_component" shape="rect" coords="0,56,149,80"/>
 <area href="classmunin_1_1component.html" title="An object capable of being drawn on a canvas." alt="munin::component" shape="rect" coords="0,0,149,24"/>
   </map>
 </div></div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:impl" id="r_impl"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>impl</b></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
+Public Types</h2></td></tr>
+<tr class="memitem:ace174632439d9bf9ade3f08435722cdc" id="r_ace174632439d9bf9ade3f08435722cdc"><td class="memItemLeft" align="right" valign="top"><a id="ace174632439d9bf9ade3f08435722cdc" name="ace174632439d9bf9ade3f08435722cdc"></a>
+using&#160;</td><td class="memItemRight" valign="bottom"><b>text_index</b> = std::int32_t</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:af23a09f0e4b9a2fb9e28a8b73d97aa44" id="r_af23a09f0e4b9a2fb9e28a8b73d97aa44"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af23a09f0e4b9a2fb9e28a8b73d97aa44">edit</a> (std::size_t limit)</td></tr>
+<tr class="memitem:a414a3339311334713d1ba45786723f48" id="r_a414a3339311334713d1ba45786723f48"><td class="memItemLeft" align="right" valign="top"><a id="a414a3339311334713d1ba45786723f48" name="a414a3339311334713d1ba45786723f48"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>edit</b> ()</td></tr>
+<tr class="memdesc:a414a3339311334713d1ba45786723f48"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor. <br /></td></tr>
+<tr class="memitem:a801fb7f6f594fcff06f0cfe98e8a92c6" id="r_a801fb7f6f594fcff06f0cfe98e8a92c6"><td class="memItemLeft" align="right" valign="top"><a id="a801fb7f6f594fcff06f0cfe98e8a92c6" name="a801fb7f6f594fcff06f0cfe98e8a92c6"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>~edit</b> () override</td></tr>
+<tr class="memdesc:a801fb7f6f594fcff06f0cfe98e8a92c6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. <br /></td></tr>
+<tr class="memitem:aa2e77d6251671f6d4a63ff83c30bfd31" id="r_aa2e77d6251671f6d4a63ff83c30bfd31"><td class="memItemLeft" align="right" valign="top"><a id="aa2e77d6251671f6d4a63ff83c30bfd31" name="aa2e77d6251671f6d4a63ff83c30bfd31"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>set_caret_position</b> (text_index position)</td></tr>
+<tr class="memdesc:aa2e77d6251671f6d4a63ff83c30bfd31"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the text caret position. <br /></td></tr>
+<tr class="memitem:a556a57599b5e5595ebcc27ed701e084f" id="r_a556a57599b5e5595ebcc27ed701e084f"><td class="memItemLeft" align="right" valign="top"><a id="a556a57599b5e5595ebcc27ed701e084f" name="a556a57599b5e5595ebcc27ed701e084f"></a>
+text_index&#160;</td><td class="memItemRight" valign="bottom"><b>get_caret_position</b> () const</td></tr>
+<tr class="memdesc:a556a57599b5e5595ebcc27ed701e084f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the position of the text caret (insert position). <br /></td></tr>
+<tr class="memitem:af55982acff5a3edd0b0f93913cb3efe2" id="r_af55982acff5a3edd0b0f93913cb3efe2"><td class="memItemLeft" align="right" valign="top"><a id="af55982acff5a3edd0b0f93913cb3efe2" name="af55982acff5a3edd0b0f93913cb3efe2"></a>
+text_index&#160;</td><td class="memItemRight" valign="bottom"><b>get_length</b> () const</td></tr>
+<tr class="memdesc:af55982acff5a3edd0b0f93913cb3efe2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the length of the text. <br /></td></tr>
 <tr class="memitem:ae71e294d106abcf23097ca9496f982d4" id="r_ae71e294d106abcf23097ca9496f982d4"><td class="memItemLeft" align="right" valign="top"><a id="ae71e294d106abcf23097ca9496f982d4" name="ae71e294d106abcf23097ca9496f982d4"></a>
 terminalpp::string&#160;</td><td class="memItemRight" valign="bottom"><b>get_text</b> () const</td></tr>
-<tr class="memitem:a126d4182d66e40c5548c5e5fab93a392" id="r_a126d4182d66e40c5548c5e5fab93a392"><td class="memItemLeft" align="right" valign="top"><a id="a126d4182d66e40c5548c5e5fab93a392" name="a126d4182d66e40c5548c5e5fab93a392"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>set_text</b> (terminalpp::string const &amp;text)</td></tr>
-<tr class="inherit_header pub_methods_classmunin_1_1line__edit"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classmunin_1_1line__edit')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classmunin_1_1line__edit.html">munin::line_edit</a></td></tr>
-<tr class="memitem:ad0cf2622168f6e579498db16deb88420 inherit pub_methods_classmunin_1_1line__edit" id="r_ad0cf2622168f6e579498db16deb88420"><td class="memItemLeft" align="right" valign="top">
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>overflowed</b> () const</td></tr>
-<tr class="memdesc:ad0cf2622168f6e579498db16deb88420 inherit pub_methods_classmunin_1_1line__edit"><td class="mdescLeft">&#160;</td><td class="mdescRight">True until each excess character is undone or the field is cleared. <br /></td></tr>
-<tr class="memitem:a718ab7fa68c7e719d74d4a2dacd556ef inherit pub_methods_classmunin_1_1line__edit" id="r_a718ab7fa68c7e719d74d4a2dacd556ef"><td class="memItemLeft" align="right" valign="top">
-void&#160;</td><td class="memItemRight" valign="bottom"><b>clear</b> ()</td></tr>
-<tr class="memitem:accb66319197142b96ec8c08730ec0fee inherit pub_methods_classmunin_1_1line__edit" id="r_accb66319197142b96ec8c08730ec0fee"><td class="memItemLeft" align="right" valign="top">
-&#160;</td><td class="memItemRight" valign="bottom"><b>~line_edit</b> () override</td></tr>
-<tr class="memdesc:accb66319197142b96ec8c08730ec0fee inherit pub_methods_classmunin_1_1line__edit"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. <br /></td></tr>
-<tr class="memitem:aea4c8de712e104be3095abc2b6406d24 inherit pub_methods_classmunin_1_1line__edit" id="r_aea4c8de712e104be3095abc2b6406d24"><td class="memItemLeft" align="right" valign="top">
-void&#160;</td><td class="memItemRight" valign="bottom"><b>set_caret_position</b> (text_index position)</td></tr>
-<tr class="memdesc:aea4c8de712e104be3095abc2b6406d24 inherit pub_methods_classmunin_1_1line__edit"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the text caret position. <br /></td></tr>
-<tr class="memitem:a0a79544bd47cf522de719d70f3f6af01 inherit pub_methods_classmunin_1_1line__edit" id="r_a0a79544bd47cf522de719d70f3f6af01"><td class="memItemLeft" align="right" valign="top">
-text_index&#160;</td><td class="memItemRight" valign="bottom"><b>get_caret_position</b> () const</td></tr>
-<tr class="memdesc:a0a79544bd47cf522de719d70f3f6af01 inherit pub_methods_classmunin_1_1line__edit"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the position of the text caret (insert position). <br /></td></tr>
-<tr class="memitem:abc9585b3592f4c3eb1d65df80997af4c inherit pub_methods_classmunin_1_1line__edit" id="r_abc9585b3592f4c3eb1d65df80997af4c"><td class="memItemLeft" align="right" valign="top">
-text_index&#160;</td><td class="memItemRight" valign="bottom"><b>get_length</b> () const</td></tr>
-<tr class="memdesc:abc9585b3592f4c3eb1d65df80997af4c inherit pub_methods_classmunin_1_1line__edit"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the length of the text. <br /></td></tr>
-<tr class="memitem:ae81f7b8dd958074b361c931aa51ba230 inherit pub_methods_classmunin_1_1line__edit" id="r_ae81f7b8dd958074b361c931aa51ba230"><td class="memItemLeft" align="right" valign="top">
+<tr class="memdesc:ae71e294d106abcf23097ca9496f982d4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the total text content of the edit. <br /></td></tr>
+<tr class="memitem:a5402a74978301d29353cd7dd0d8db772" id="r_a5402a74978301d29353cd7dd0d8db772"><td class="memItemLeft" align="right" valign="top"><a id="a5402a74978301d29353cd7dd0d8db772" name="a5402a74978301d29353cd7dd0d8db772"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>set_text</b> (terminalpp::string const &amp;content)</td></tr>
+<tr class="memdesc:a5402a74978301d29353cd7dd0d8db772"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the content of the edit. <br /></td></tr>
+<tr class="memitem:a120a7b15242952f2294957bdefa4ab57" id="r_a120a7b15242952f2294957bdefa4ab57"><td class="memItemLeft" align="right" valign="top"><a id="a120a7b15242952f2294957bdefa4ab57" name="a120a7b15242952f2294957bdefa4ab57"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>insert_text</b> (terminalpp::string const &amp;text)</td></tr>
-<tr class="memdesc:ae81f7b8dd958074b361c931aa51ba230 inherit pub_methods_classmunin_1_1line__edit"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inserts the given text at the current cursor position, moving the cursor with the text. <br /></td></tr>
+<tr class="memdesc:a120a7b15242952f2294957bdefa4ab57"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inserts the given text at the current cursor position, moving the cursor with the text. <br /></td></tr>
 <tr class="inherit_header pub_methods_classmunin_1_1basic__component"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classmunin_1_1basic__component')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classmunin_1_1basic__component.html">munin::basic_component</a></td></tr>
 <tr class="memitem:a6135eb53b14424cd45333b9193b53305 inherit pub_methods_classmunin_1_1basic__component" id="r_a6135eb53b14424cd45333b9193b53305"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>basic_component</b> ()</td></tr>
@@ -131,6 +144,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>insert_text</b> (term
 <tr class="memitem:a0dc440582ea085062eac7ce25ae1bfe4 inherit pub_methods_classmunin_1_1component" id="r_a0dc440582ea085062eac7ce25ae1bfe4"><td class="memItemLeft" align="right" valign="top">
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~component</b> ()=default</td></tr>
 <tr class="memdesc:a0dc440582ea085062eac7ce25ae1bfe4 inherit pub_methods_classmunin_1_1component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. <br /></td></tr>
+<tr class="memitem:ade25316d7ae06bb295cc8cb53ce5149b inherit pub_methods_classmunin_1_1component" id="r_ade25316d7ae06bb295cc8cb53ce5149b"><td class="memItemLeft" align="right" valign="top">
+void&#160;</td><td class="memItemRight" valign="bottom"><b>set_model</b> (std::shared_ptr&lt; <a class="el" href="classmunin_1_1model__base.html">model_base</a> const &gt; source)</td></tr>
+<tr class="memdesc:ade25316d7ae06bb295cc8cb53ce5149b inherit pub_methods_classmunin_1_1component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bind the primary presentation role to a live source. Throws std::invalid_argument for a null or incompatible source, including components without a primary model role. If subscription throws, the previous binding remains active. The initial refresh runs after the new binding is installed. Keep the component alive and its binding unchanged during synchronous refresh, including any callbacks it invokes. Nested value updates through <a class="el" href="classmunin_1_1value__model.html#a8ef45bcee4cb1355e4e38d753f48d899" title="Publish every assignment, even equal or non-comparable values. Nested writes wait for all observers o...">value_model::set</a> are supported. <br /></td></tr>
 <tr class="memitem:a171cff652c3a276a182901412ef5e376 inherit pub_methods_classmunin_1_1component" id="r_a171cff652c3a276a182901412ef5e376"><td class="memItemLeft" align="right" valign="top">
 void&#160;</td><td class="memItemRight" valign="bottom"><b>set_position</b> (terminalpp::point const &amp;position)</td></tr>
 <tr class="memdesc:a171cff652c3a276a182901412ef5e376 inherit pub_methods_classmunin_1_1component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the position of this component. This does not cause a redraw, on the basis that the entity performing the move (usually a layout manager) knows about it, and is better informed about all regions redrawn. <br /></td></tr>
@@ -188,14 +204,6 @@ nlohmann::json&#160;</td><td class="memItemRight" valign="bottom"><b>to_json</b>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
-<tr class="inherit_header pub_types_classmunin_1_1line__edit"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_types_classmunin_1_1line__edit')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Types inherited from <a class="el" href="classmunin_1_1line__edit.html">munin::line_edit</a></td></tr>
-<tr class="memitem:a9990a5706b8aff7499d3dd55f10131b8 inherit pub_types_classmunin_1_1line__edit" id="r_a9990a5706b8aff7499d3dd55f10131b8"><td class="memItemLeft" align="right" valign="top">
-using&#160;</td><td class="memItemRight" valign="bottom"><b>text_index</b> = std::int32_t</td></tr>
-<tr class="inherit_header pub_attribs_classmunin_1_1line__edit"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_attribs_classmunin_1_1line__edit')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Attributes inherited from <a class="el" href="classmunin_1_1line__edit.html">munin::line_edit</a></td></tr>
-<tr class="memitem:a172870bd9d5f3ec442c5254729e58a37 inherit pub_attribs_classmunin_1_1line__edit" id="r_a172870bd9d5f3ec442c5254729e58a37"><td class="memItemLeft" align="right" valign="top">
-boost::signals2::signal&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>on_text_changed</b></td></tr>
-<tr class="memitem:a5885e9148089c7d9beb9070bdc1366d9 inherit pub_attribs_classmunin_1_1line__edit" id="r_a5885e9148089c7d9beb9070bdc1366d9"><td class="memItemLeft" align="right" valign="top">
-boost::signals2::signal&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>on_accept</b></td></tr>
 <tr class="inherit_header pub_attribs_classmunin_1_1component"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_attribs_classmunin_1_1component')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Attributes inherited from <a class="el" href="classmunin_1_1component.html">munin::component</a></td></tr>
 <tr class="memitem:a52d6458f06ffa4e42ba76d1f05d13d2f inherit pub_attribs_classmunin_1_1component" id="r_a52d6458f06ffa4e42ba76d1f05d13d2f"><td class="memItemLeft" align="right" valign="top">boost::signals2::signal&lt; void(std::vector&lt; terminalpp::rectangle &gt; const &amp;regions)&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmunin_1_1component.html#a52d6458f06ffa4e42ba76d1f05d13d2f">on_redraw</a></td></tr>
 <tr class="memdesc:a52d6458f06ffa4e42ba76d1f05d13d2f inherit pub_attribs_classmunin_1_1component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Connect to this signal in order to receive notifications about when the component should be redrawn.  <br /></td></tr>
@@ -214,14 +222,6 @@ boost::signals2::signal&lt; void()&gt;&#160;</td><td class="memItemRight" valign
 <tr class="memitem:a004a1740bc58ab00c559ee3b6a46a5c7 inherit pub_attribs_classmunin_1_1component" id="r_a004a1740bc58ab00c559ee3b6a46a5c7"><td class="memItemLeft" align="right" valign="top">
 boost::signals2::signal&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>on_cursor_position_changed</b></td></tr>
 <tr class="memdesc:a004a1740bc58ab00c559ee3b6a46a5c7 inherit pub_attribs_classmunin_1_1component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Connect to this signal in order to receive notifications about when the component's cursor position changes. <br /></td></tr>
-<tr class="inherit_header pro_methods_classmunin_1_1line__edit"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classmunin_1_1line__edit')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classmunin_1_1line__edit.html">munin::line_edit</a></td></tr>
-<tr class="memitem:a8df3b38a09e61935a97e7f7506fc0083 inherit pro_methods_classmunin_1_1line__edit" id="r_a8df3b38a09e61935a97e7f7506fc0083"><td class="memItemLeft" align="right" valign="top">
-&#160;</td><td class="memItemRight" valign="bottom"><b>line_edit</b> (std::size_t limit, bool secret)</td></tr>
-<tr class="memdesc:a8df3b38a09e61935a97e7f7506fc0083 inherit pro_methods_classmunin_1_1line__edit"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor. <br /></td></tr>
-<tr class="memitem:ab325589bd6cb81d8f926d05406af9630 inherit pro_methods_classmunin_1_1line__edit" id="r_ab325589bd6cb81d8f926d05406af9630"><td class="memItemLeft" align="right" valign="top">
-terminalpp::string&#160;</td><td class="memItemRight" valign="bottom"><b>value</b> () const</td></tr>
-<tr class="memitem:ae302862a5a93b80218c549d74814e3f3 inherit pro_methods_classmunin_1_1line__edit" id="r_ae302862a5a93b80218c549d74814e3f3"><td class="memItemLeft" align="right" valign="top">
-void&#160;</td><td class="memItemRight" valign="bottom"><b>replace_text</b> (terminalpp::string const &amp;text)</td></tr>
 <tr class="inherit_header pro_methods_classmunin_1_1basic__component"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classmunin_1_1basic__component')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classmunin_1_1basic__component.html">munin::basic_component</a></td></tr>
 <tr class="memitem:a8754db3a75a9fdb963374fff3983c730 inherit pro_methods_classmunin_1_1basic__component" id="r_a8754db3a75a9fdb963374fff3983c730"><td class="memItemLeft" align="right" valign="top">
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>can_receive_focus</b> () const</td></tr>
@@ -249,38 +249,15 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>can_receive_focus</b>
 <tr class="memitem:abbed22560675730ff50aef794a1e315d inherit pro_methods_classmunin_1_1basic__component" id="r_abbed22560675730ff50aef794a1e315d"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmunin_1_1basic__component.html#abbed22560675730ff50aef794a1e315d">do_get_id</a> () const override</td></tr>
 <tr class="memdesc:abbed22560675730ff50aef794a1e315d inherit pro_methods_classmunin_1_1basic__component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by <a class="el" href="classmunin_1_1component.html#ad003ba94a15cc0f4ff05bb77a01487a8" title="Retrieves the Automation ID of this component.">get_id()</a>. Derived classes may override this function in order to retrieve the Automation ID in a custom manner.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classmunin_1_1component"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classmunin_1_1component')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classmunin_1_1component.html">munin::component</a></td></tr>
+<tr class="memitem:a93ffdfc7134a857c07bd97e0c6534d1d inherit pro_methods_classmunin_1_1component" id="r_a93ffdfc7134a857c07bd97e0c6534d1d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmunin_1_1component.html#a93ffdfc7134a857c07bd97e0c6534d1d">do_set_model</a> (std::shared_ptr&lt; <a class="el" href="classmunin_1_1model__base.html">model_base</a> const &gt; source)</td></tr>
+<tr class="memdesc:a93ffdfc7134a857c07bd97e0c6534d1d inherit pro_methods_classmunin_1_1component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Override to accept a model for the primary presentation role.  <br /></td></tr>
 <tr class="memitem:aabb9db037926e10d515a9b732539358f inherit pro_methods_classmunin_1_1component" id="r_aabb9db037926e10d515a9b732539358f"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>component</b> ()=default</td></tr>
 <tr class="memdesc:aabb9db037926e10d515a9b732539358f inherit pro_methods_classmunin_1_1component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor. <br /></td></tr>
 </table>
-<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="af23a09f0e4b9a2fb9e28a8b73d97aa44" name="af23a09f0e4b9a2fb9e28a8b73d97aa44"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af23a09f0e4b9a2fb9e28a8b73d97aa44">&#9670;&#160;</a></span>edit()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">munin::edit::edit </td>
-          <td>(</td>
-          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>limit</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel explicit">explicit</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<p>A positive limit enables scrolling and tracks input beyond the limit. A zero limit preserves the original unbounded, clipped editor. </p>
-
-</div>
-</div>
-<hr/>The documentation for this class was generated from the following files:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>A component that represents a horizontally-scrolling editable text area. </p>
+</div><hr/>The documentation for this class was generated from the following files:<ul>
 <li>/home/runner/work/munin/munin/include/munin/<a class="el" href="edit_8hpp_source.html">edit.hpp</a></li>
 <li>/home/runner/work/munin/munin/src/<b>edit.cpp</b></li>
 </ul>

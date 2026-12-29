@@ -1,10 +1,10 @@
 var searchData=
 [
-  ['take_5fsecret_0',['take_secret',['../classmunin_1_1password__edit.html#a81bd5b0492960400b9375c3978d050f6',1,'munin::password_edit']]],
-  ['terminal_1',['terminal',['../classmunin_1_1console__application.html#afd225afb0d8f79d3efac41b8270a3fc3',1,'munin::console_application']]],
-  ['text_20areas_2',['Text Areas',['../index.html#autotoc_md28',1,'Text Areas'],['../md__2home_2runner_2work_2munin_2munin_2CHANGELOG.html#autotoc_md2',1,'Version 0.4 - Text Areas']]],
-  ['text_5farea_3',['text_area',['../classmunin_1_1text__area.html',1,'munin::text_area'],['../classmunin_1_1text__area.html#a6da4a75aea9cf652c6b8ff6231d45a81',1,'munin::text_area::text_area()']]],
-  ['the_20basics_4',['The Basics',['../index.html#autotoc_md31',1,'']]],
+  ['terminal_0',['terminal',['../classmunin_1_1console__application.html#afd225afb0d8f79d3efac41b8270a3fc3',1,'munin::console_application']]],
+  ['text_20areas_1',['Text Areas',['../index.html#autotoc_md40',1,'Text Areas'],['../md__2home_2runner_2work_2munin_2munin_2CHANGELOG.html#autotoc_md2',1,'Version 0.4 - Text Areas']]],
+  ['text_5farea_2',['text_area',['../classmunin_1_1text__area.html',1,'munin::text_area'],['../classmunin_1_1text__area.html#a6da4a75aea9cf652c6b8ff6231d45a81',1,'munin::text_area::text_area()']]],
+  ['the_20basics_3',['The Basics',['../index.html#autotoc_md43',1,'']]],
+  ['through_20a_20component_4',['Binding through a component',['../dir_7717f0be5858e04fa63a2fc09d4fbda5.html#autotoc_md28',1,'']]],
   ['titled_5fframe_5',['titled_frame',['../classmunin_1_1titled__frame.html',1,'munin::titled_frame'],['../classmunin_1_1titled__frame.html#a7805771bc65e210097e43c33d94c25c6',1,'munin::titled_frame::titled_frame()']]],
   ['to_20contribute_20to_20munin_6',['How to Contribute to Munin',['../md__2home_2runner_2work_2munin_2munin_2CONTRIBUTING.html',1,'']]],
   ['to_20munin_7',['How to Contribute to Munin',['../md__2home_2runner_2work_2munin_2munin_2CONTRIBUTING.html',1,'']]],

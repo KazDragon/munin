@@ -24,7 +24,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="raven.jpg"/></td>
   <td id="projectalign">
-   <div id="projectname">Munin<span id="projectnumber">&#160;1.0.1.1</span>
+   <div id="projectname">Munin<span id="projectnumber">&#160;1.0.2.1</span>
    </div>
    <div id="projectbrief">A text-based gui component library built on Terminal++</div>
   </td>
@@ -99,6 +99,7 @@ Inheritance diagram for munin::scroll_pane:</div>
 <area href="classmunin_1_1composite__component.html" title="Implements a component that simply forwards from and to an underlying container." alt="munin::composite_component" shape="rect" coords="0,112,175,136"/>
 <area href="classmunin_1_1basic__component.html" title="A default implementation of a component. Only do_draw() and do_get_preferred_size() remain unimplemen..." alt="munin::basic_component" shape="rect" coords="0,56,175,80"/>
 <area href="classmunin_1_1component.html" title="An object capable of being drawn on a canvas." alt="munin::component" shape="rect" coords="0,0,175,24"/>
+<area href="classdocument__pane.html" alt="document_pane" shape="rect" coords="0,280,175,304"/>
   </map>
 </div></div>
 <table class="memberdecls">
@@ -108,6 +109,21 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:a576befbdbb82a209cf6d982688787ea7" id="r_a576befbdbb82a209cf6d982688787ea7"><td class="memItemLeft" align="right" valign="top"><a id="a576befbdbb82a209cf6d982688787ea7" name="a576befbdbb82a209cf6d982688787ea7"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>set_vertical_anchor</b> (std::unique_ptr&lt; <a class="el" href="structmunin_1_1viewport_1_1vertical__anchor.html">viewport::vertical_anchor</a> &gt; anchor)</td></tr>
+<tr class="memdesc:a576befbdbb82a209cf6d982688787ea7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolve vertical scrolling through a logical content position. <br /></td></tr>
+<tr class="memitem:aefabcba2ad29314e29b099314f7771aa" id="r_aefabcba2ad29314e29b099314f7771aa"><td class="memItemLeft" align="right" valign="top"><a id="aefabcba2ad29314e29b099314f7771aa" name="aefabcba2ad29314e29b099314f7771aa"></a>
+std::shared_ptr&lt; <a class="el" href="classmunin_1_1bounded__range.html">bounded_range</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>get_vertical_range</b> () const</td></tr>
+<tr class="memdesc:aefabcba2ad29314e29b099314f7771aa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Access this view's vertical scrolling state. <br /></td></tr>
+<tr class="memitem:aaa4ece85fe150694ecce353d822710ff" id="r_aaa4ece85fe150694ecce353d822710ff"><td class="memItemLeft" align="right" valign="top"><a id="aaa4ece85fe150694ecce353d822710ff" name="aaa4ece85fe150694ecce353d822710ff"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>set_vertical_range</b> (std::shared_ptr&lt; <a class="el" href="classmunin_1_1bounded__range.html">bounded_range</a> &gt; range)</td></tr>
+<tr class="memdesc:aaa4ece85fe150694ecce353d822710ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace the vertical binding and synchronise immediately. <br /></td></tr>
+<tr class="memitem:a4b30922889019d3998b1fd8b6ddf08e3" id="r_a4b30922889019d3998b1fd8b6ddf08e3"><td class="memItemLeft" align="right" valign="top"><a id="a4b30922889019d3998b1fd8b6ddf08e3" name="a4b30922889019d3998b1fd8b6ddf08e3"></a>
+std::shared_ptr&lt; <a class="el" href="classmunin_1_1bounded__range.html">bounded_range</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>get_horizontal_range</b> () const</td></tr>
+<tr class="memdesc:a4b30922889019d3998b1fd8b6ddf08e3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Access this view's horizontal scrolling state. <br /></td></tr>
+<tr class="memitem:a2223f188510ed70e672fbb7801b965eb" id="r_a2223f188510ed70e672fbb7801b965eb"><td class="memItemLeft" align="right" valign="top"><a id="a2223f188510ed70e672fbb7801b965eb" name="a2223f188510ed70e672fbb7801b965eb"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>set_horizontal_range</b> (std::shared_ptr&lt; <a class="el" href="classmunin_1_1bounded__range.html">bounded_range</a> &gt; range)</td></tr>
+<tr class="memdesc:a2223f188510ed70e672fbb7801b965eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace the horizontal binding and synchronise immediately. <br /></td></tr>
 <tr class="memitem:a5f5b0fa25b19af2d6922fbdfdc737f8a" id="r_a5f5b0fa25b19af2d6922fbdfdc737f8a"><td class="memItemLeft" align="right" valign="top"><a id="a5f5b0fa25b19af2d6922fbdfdc737f8a" name="a5f5b0fa25b19af2d6922fbdfdc737f8a"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>scroll_pane</b> (std::shared_ptr&lt; <a class="el" href="classmunin_1_1component.html">component</a> &gt; const &amp;inner_component)</td></tr>
 <tr class="memdesc:a5f5b0fa25b19af2d6922fbdfdc737f8a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor. <br /></td></tr>
@@ -139,6 +155,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>set_lowlight_attribut
 <tr class="memitem:a0dc440582ea085062eac7ce25ae1bfe4 inherit pub_methods_classmunin_1_1component" id="r_a0dc440582ea085062eac7ce25ae1bfe4"><td class="memItemLeft" align="right" valign="top">
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~component</b> ()=default</td></tr>
 <tr class="memdesc:a0dc440582ea085062eac7ce25ae1bfe4 inherit pub_methods_classmunin_1_1component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. <br /></td></tr>
+<tr class="memitem:ade25316d7ae06bb295cc8cb53ce5149b inherit pub_methods_classmunin_1_1component" id="r_ade25316d7ae06bb295cc8cb53ce5149b"><td class="memItemLeft" align="right" valign="top">
+void&#160;</td><td class="memItemRight" valign="bottom"><b>set_model</b> (std::shared_ptr&lt; <a class="el" href="classmunin_1_1model__base.html">model_base</a> const &gt; source)</td></tr>
+<tr class="memdesc:ade25316d7ae06bb295cc8cb53ce5149b inherit pub_methods_classmunin_1_1component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bind the primary presentation role to a live source. Throws std::invalid_argument for a null or incompatible source, including components without a primary model role. If subscription throws, the previous binding remains active. The initial refresh runs after the new binding is installed. Keep the component alive and its binding unchanged during synchronous refresh, including any callbacks it invokes. Nested value updates through <a class="el" href="classmunin_1_1value__model.html#a8ef45bcee4cb1355e4e38d753f48d899" title="Publish every assignment, even equal or non-comparable values. Nested writes wait for all observers o...">value_model::set</a> are supported. <br /></td></tr>
 <tr class="memitem:a171cff652c3a276a182901412ef5e376 inherit pub_methods_classmunin_1_1component" id="r_a171cff652c3a276a182901412ef5e376"><td class="memItemLeft" align="right" valign="top">
 void&#160;</td><td class="memItemRight" valign="bottom"><b>set_position</b> (terminalpp::point const &amp;position)</td></tr>
 <tr class="memdesc:a171cff652c3a276a182901412ef5e376 inherit pub_methods_classmunin_1_1component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the position of this component. This does not cause a redraw, on the basis that the entity performing the move (usually a layout manager) knows about it, and is better informed about all regions redrawn. <br /></td></tr>
@@ -265,6 +284,8 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>can_receive_focus</b>
 <tr class="memitem:abbed22560675730ff50aef794a1e315d inherit pro_methods_classmunin_1_1basic__component" id="r_abbed22560675730ff50aef794a1e315d"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmunin_1_1basic__component.html#abbed22560675730ff50aef794a1e315d">do_get_id</a> () const override</td></tr>
 <tr class="memdesc:abbed22560675730ff50aef794a1e315d inherit pro_methods_classmunin_1_1basic__component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by <a class="el" href="classmunin_1_1component.html#ad003ba94a15cc0f4ff05bb77a01487a8" title="Retrieves the Automation ID of this component.">get_id()</a>. Derived classes may override this function in order to retrieve the Automation ID in a custom manner.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classmunin_1_1component"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classmunin_1_1component')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classmunin_1_1component.html">munin::component</a></td></tr>
+<tr class="memitem:a93ffdfc7134a857c07bd97e0c6534d1d inherit pro_methods_classmunin_1_1component" id="r_a93ffdfc7134a857c07bd97e0c6534d1d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmunin_1_1component.html#a93ffdfc7134a857c07bd97e0c6534d1d">do_set_model</a> (std::shared_ptr&lt; <a class="el" href="classmunin_1_1model__base.html">model_base</a> const &gt; source)</td></tr>
+<tr class="memdesc:a93ffdfc7134a857c07bd97e0c6534d1d inherit pro_methods_classmunin_1_1component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Override to accept a model for the primary presentation role.  <br /></td></tr>
 <tr class="memitem:aabb9db037926e10d515a9b732539358f inherit pro_methods_classmunin_1_1component" id="r_aabb9db037926e10d515a9b732539358f"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>component</b> ()=default</td></tr>
 <tr class="memdesc:aabb9db037926e10d515a9b732539358f inherit pro_methods_classmunin_1_1component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor. <br /></td></tr>

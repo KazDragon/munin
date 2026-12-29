@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['horizontal_0',['horizontal',['../structmunin_1_1alignment.html#a917ae835a0abee6353ef026dfcacbb8b',1,'munin::alignment']]]
+  ['extent_0',['extent',['../structmunin_1_1range__state.html#accfc5bbd3ea8b0cdbe03e6d8e5a3ab9d',1,'munin::range_state']]]
 ];

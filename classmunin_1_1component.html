@@ -24,7 +24,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="raven.jpg"/></td>
   <td id="projectalign">
-   <div id="projectname">Munin<span id="projectnumber">&#160;1.0.1.1</span>
+   <div id="projectname">Munin<span id="projectnumber">&#160;1.0.2.1</span>
    </div>
    <div id="projectbrief">A text-based gui component library built on Terminal++</div>
   </td>
@@ -100,10 +100,10 @@ Inheritance diagram for munin::component:</div>
 <area href="classmunin_1_1container.html" title="A graphical element capable of containing and arranging other subcomponents." alt="munin::container" shape="rect" coords="185,56,360,80"/>
 <area href="classmunin_1_1brush.html" title="A class that models a box that is always completely filled with a repeating pattern." alt="munin::brush" shape="rect" coords="185,112,360,136"/>
 <area href="classmunin_1_1composite__component.html" title="Implements a component that simply forwards from and to an underlying container." alt="munin::composite_component" shape="rect" coords="185,168,360,192"/>
-<area href="classmunin_1_1filled__box.html" title="A class that models a box that is always completely filled with a given element." alt="munin::filled_box" shape="rect" coords="185,224,360,248"/>
-<area href="classmunin_1_1horizontal__scrollbar.html" title="A class that displays a horizontal scrollbar that displays the horizontal position of e...." alt="munin::horizontal_scrollbar" shape="rect" coords="185,280,360,304"/>
-<area href="classmunin_1_1image.html" title="A class that models a box that is always filled with a centred pattern." alt="munin::image" shape="rect" coords="185,336,360,360"/>
-<area href="classmunin_1_1line__edit.html" title="A component that represents a horizontally-scrolling editable text area." alt="munin::line_edit" shape="rect" coords="185,392,360,416"/>
+<area href="classmunin_1_1edit.html" title="A component that represents a horizontally-scrolling editable text area." alt="munin::edit" shape="rect" coords="185,224,360,248"/>
+<area href="classmunin_1_1filled__box.html" title="A class that models a box that is always completely filled with a given element." alt="munin::filled_box" shape="rect" coords="185,280,360,304"/>
+<area href="classmunin_1_1horizontal__scrollbar.html" title="A class that displays a horizontal scrollbar that displays the horizontal position of e...." alt="munin::horizontal_scrollbar" shape="rect" coords="185,336,360,360"/>
+<area href="classmunin_1_1image.html" title="A class that models a box that is always filled with a centred pattern." alt="munin::image" shape="rect" coords="185,392,360,416"/>
 <area href="classmunin_1_1list.html" title="A class that displays a list of elements." alt="munin::list" shape="rect" coords="185,448,360,472"/>
 <area href="classmunin_1_1status__bar.html" title="A class that models a marquee of scrolling text that can be used to display transient status messages..." alt="munin::status_bar" shape="rect" coords="185,504,360,528"/>
 <area href="classmunin_1_1text__area.html" title="A component that represents a text area." alt="munin::text_area" shape="rect" coords="185,560,360,584"/>
@@ -119,6 +119,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a0dc440582ea085062eac7ce25ae1bfe4" id="r_a0dc440582ea085062eac7ce25ae1bfe4"><td class="memItemLeft" align="right" valign="top"><a id="a0dc440582ea085062eac7ce25ae1bfe4" name="a0dc440582ea085062eac7ce25ae1bfe4"></a>
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~component</b> ()=default</td></tr>
 <tr class="memdesc:a0dc440582ea085062eac7ce25ae1bfe4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. <br /></td></tr>
+<tr class="memitem:ade25316d7ae06bb295cc8cb53ce5149b" id="r_ade25316d7ae06bb295cc8cb53ce5149b"><td class="memItemLeft" align="right" valign="top"><a id="ade25316d7ae06bb295cc8cb53ce5149b" name="ade25316d7ae06bb295cc8cb53ce5149b"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>set_model</b> (std::shared_ptr&lt; <a class="el" href="classmunin_1_1model__base.html">model_base</a> const &gt; source)</td></tr>
+<tr class="memdesc:ade25316d7ae06bb295cc8cb53ce5149b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bind the primary presentation role to a live source. Throws std::invalid_argument for a null or incompatible source, including components without a primary model role. If subscription throws, the previous binding remains active. The initial refresh runs after the new binding is installed. Keep the component alive and its binding unchanged during synchronous refresh, including any callbacks it invokes. Nested value updates through <a class="el" href="classmunin_1_1value__model.html#a8ef45bcee4cb1355e4e38d753f48d899" title="Publish every assignment, even equal or non-comparable values. Nested writes wait for all observers o...">value_model::set</a> are supported. <br /></td></tr>
 <tr class="memitem:a171cff652c3a276a182901412ef5e376" id="r_a171cff652c3a276a182901412ef5e376"><td class="memItemLeft" align="right" valign="top"><a id="a171cff652c3a276a182901412ef5e376" name="a171cff652c3a276a182901412ef5e376"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>set_position</b> (terminalpp::point const &amp;position)</td></tr>
 <tr class="memdesc:a171cff652c3a276a182901412ef5e376"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the position of this component. This does not cause a redraw, on the basis that the entity performing the move (usually a layout manager) knows about it, and is better informed about all regions redrawn. <br /></td></tr>
@@ -196,6 +199,8 @@ boost::signals2::signal&lt; void()&gt;&#160;</td><td class="memItemRight" valign
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
+<tr class="memitem:a93ffdfc7134a857c07bd97e0c6534d1d" id="r_a93ffdfc7134a857c07bd97e0c6534d1d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93ffdfc7134a857c07bd97e0c6534d1d">do_set_model</a> (std::shared_ptr&lt; <a class="el" href="classmunin_1_1model__base.html">model_base</a> const &gt; source)</td></tr>
+<tr class="memdesc:a93ffdfc7134a857c07bd97e0c6534d1d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Override to accept a model for the primary presentation role.  <br /></td></tr>
 <tr class="memitem:aabb9db037926e10d515a9b732539358f" id="r_aabb9db037926e10d515a9b732539358f"><td class="memItemLeft" align="right" valign="top"><a id="aabb9db037926e10d515a9b732539358f" name="aabb9db037926e10d515a9b732539358f"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>component</b> ()=default</td></tr>
 <tr class="memdesc:aabb9db037926e10d515a9b732539358f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor. <br /></td></tr>
@@ -690,6 +695,35 @@ Protected Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a93ffdfc7134a857c07bd97e0c6534d1d" name="a93ffdfc7134a857c07bd97e0c6534d1d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a93ffdfc7134a857c07bd97e0c6534d1d">&#9670;&#160;</a></span>do_set_model()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void munin::component::do_set_model </td>
+          <td>(</td>
+          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="classmunin_1_1model__base.html">model_base</a> const &gt;</td>          <td class="paramname"><span class="paramname"><em>source</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Override to accept a model for the primary presentation role. </p>
+
+<p>Reimplemented in <a class="el" href="classmunin_1_1brush.html#a2b52501772f0db3b0a68d674f2060490">munin::brush</a>, <a class="el" href="classmunin_1_1button.html#a23847e6127a6ef30b08b4a31badb1005">munin::button</a>, <a class="el" href="classmunin_1_1filled__box.html#acc56d62babedbaebd7873bbab0e89b76">munin::filled_box</a>, <a class="el" href="classmunin_1_1image.html#aa6a4885a0e8ce34b9b1d4588a870f53f">munin::image</a>, <a class="el" href="classmunin_1_1list.html#a7ad4617c877713dcc42299debab5fffc">munin::list</a>, <a class="el" href="classmunin_1_1titled__frame.html#a92ad3b2baba054fd18843cd45036085a">munin::titled_frame</a>, and <a class="el" href="classmunin_1_1toggle__button.html#a2e876feb7489cce0667f96499b2a3f47">munin::toggle_button</a>.</p>
+
+</div>
+</div>
 <a id="ab6920db68c7e8f8ffee6a2f32e36e873" name="ab6920db68c7e8f8ffee6a2f32e36e873"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab6920db68c7e8f8ffee6a2f32e36e873">&#9670;&#160;</a></span>do_set_position()</h2>
 
@@ -800,7 +834,7 @@ Protected Member Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section user"><dt></dt><dd>Draws the whole component, as if <div class="fragment"><div class="line"><a class="code hl_function" href="#aabb9db037926e10d515a9b732539358f">component</a>.draw(surface, {{}, <a class="code hl_class" href="classmunin_1_1component.html">component</a>.size()});</div>
-<div class="ttc" id="aclassmunin_1_1component_html"><div class="ttname"><a href="classmunin_1_1component.html">munin::component</a></div><div class="ttdoc">An object capable of being drawn on a canvas.</div><div class="ttdef"><b>Definition</b> component.hpp:26</div></div>
+<div class="ttc" id="aclassmunin_1_1component_html"><div class="ttname"><a href="classmunin_1_1component.html">munin::component</a></div><div class="ttdoc">An object capable of being drawn on a canvas.</div><div class="ttdef"><b>Definition</b> component.hpp:28</div></div>
 <div class="ttc" id="aclassmunin_1_1component_html_aabb9db037926e10d515a9b732539358f"><div class="ttname"><a href="#aabb9db037926e10d515a9b732539358f">munin::component::component</a></div><div class="ttdeci">component()=default</div><div class="ttdoc">Constructor.</div></div>
 </div><!-- fragment --> had been called. </dd></dl>
 

@@ -24,7 +24,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="raven.jpg"/></td>
   <td id="projectalign">
-   <div id="projectname">Munin<span id="projectnumber">&#160;1.0.1.1</span>
+   <div id="projectname">Munin<span id="projectnumber">&#160;1.0.2.1</span>
    </div>
    <div id="projectbrief">A text-based gui component library built on Terminal++</div>
   </td>
@@ -94,60 +94,76 @@ $(function() {
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno"><a class="line" href="classmunin_1_1scroll__pane.html">   14</a></span><span class="keyword">class </span>MUNIN_EXPORT <a class="code hl_function" href="classmunin_1_1scroll__pane.html#a5f5b0fa25b19af2d6922fbdfdc737f8a">scroll_pane</a> : <span class="keyword">public</span> <a class="code hl_function" href="classmunin_1_1framed__component.html#a4fa4e1cf5c910c98787dc0dd879297cd">framed_component</a></div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>{</div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="keyword">public</span>:</div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>    <span class="comment">//* =====================================================================</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    <span class="comment">//* =====================================================================</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    <span class="keyword">explicit</span> <a class="code hl_function" href="classmunin_1_1scroll__pane.html#a5f5b0fa25b19af2d6922fbdfdc737f8a">scroll_pane</a>(std::shared_ptr&lt;component&gt; <span class="keyword">const</span> &amp;inner_component);</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="comment">//* =====================================================================</span></div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <span class="comment">//* =====================================================================</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <a class="code hl_function" href="classmunin_1_1scroll__pane.html#a5f5b0fa25b19af2d6922fbdfdc737f8a">scroll_pane</a>(</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>        std::shared_ptr&lt;component&gt; <span class="keyword">const</span> &amp;inner_component,</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>        std::unique_ptr&lt;viewport::resize_strategy&gt; viewport_resize_strategy);</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classmunin_1_1scroll__pane.html#a576befbdbb82a209cf6d982688787ea7">set_vertical_anchor</a>(std::unique_ptr&lt;viewport::vertical_anchor&gt; anchor);</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    [[nodiscard]] std::shared_ptr&lt;bounded_range&gt; <a class="code hl_function" href="classmunin_1_1scroll__pane.html#aefabcba2ad29314e29b099314f7771aa">get_vertical_range</a>() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classmunin_1_1scroll__pane.html#aaa4ece85fe150694ecce353d822710ff">set_vertical_range</a>(std::shared_ptr&lt;bounded_range&gt; range);</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    [[nodiscard]] std::shared_ptr&lt;bounded_range&gt; <a class="code hl_function" href="classmunin_1_1scroll__pane.html#a4b30922889019d3998b1fd8b6ddf08e3">get_horizontal_range</a>() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classmunin_1_1scroll__pane.html#a2223f188510ed70e672fbb7801b965eb">set_horizontal_range</a>(std::shared_ptr&lt;bounded_range&gt; range);</div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    <span class="comment">//* =====================================================================</span></div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="comment">//* =====================================================================</span></div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno"><a class="line" href="classmunin_1_1scroll__pane.html#ac26888e6865300d106fee4ca4381e77a">   32</a></span>    <a class="code hl_function" href="classmunin_1_1scroll__pane.html#ac26888e6865300d106fee4ca4381e77a">~scroll_pane</a>() <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    <span class="keyword">explicit</span> <a class="code hl_function" href="classmunin_1_1scroll__pane.html#a5f5b0fa25b19af2d6922fbdfdc737f8a">scroll_pane</a>(std::shared_ptr&lt;component&gt; <span class="keyword">const</span> &amp;inner_component);</div>
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span> </div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    <span class="comment">//* =====================================================================</span></div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    <span class="comment">//* =====================================================================</span></div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classmunin_1_1scroll__pane.html#ad638b5a2666ff9fb2718ef0e0d544e6f">set_highlight_attribute</a>(terminalpp::attribute <span class="keyword">const</span> &amp;attr);</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span> </div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    <span class="comment">//* =====================================================================</span></div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    <span class="comment">//* =====================================================================</span></div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    <a class="code hl_function" href="classmunin_1_1scroll__pane.html#a5f5b0fa25b19af2d6922fbdfdc737f8a">scroll_pane</a>(</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>        std::shared_ptr&lt;component&gt; <span class="keyword">const</span> &amp;inner_component,</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>        std::unique_ptr&lt;viewport::resize_strategy&gt; viewport_resize_strategy);</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <span class="comment">//* =====================================================================</span></div>
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <span class="comment">//* =====================================================================</span></div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classmunin_1_1scroll__pane.html#aae9de14984dd88826ddf486e2a34bac4">set_lowlight_attribute</a>(terminalpp::attribute <span class="keyword">const</span> &amp;attr);</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno"><a class="line" href="classmunin_1_1scroll__pane.html#ac26888e6865300d106fee4ca4381e77a">   44</a></span>    <a class="code hl_function" href="classmunin_1_1scroll__pane.html#ac26888e6865300d106fee4ca4381e77a">~scroll_pane</a>() <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <a class="code hl_function" href="classmunin_1_1scroll__pane.html#a5f5b0fa25b19af2d6922fbdfdc737f8a">scroll_pane</a>(</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>        std::shared_ptr&lt;component&gt; <span class="keyword">const</span> &amp;<a class="code hl_class" href="classmunin_1_1frame.html">frame</a>,</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>        std::shared_ptr&lt;component&gt; <span class="keyword">const</span> &amp;<a class="code hl_class" href="classmunin_1_1viewport.html">viewport</a>,</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>        std::shared_ptr&lt;component&gt; <span class="keyword">const</span> &amp;inner_component);</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    <span class="comment">//* =====================================================================</span></div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    <span class="comment">//* =====================================================================</span></div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classmunin_1_1scroll__pane.html#ad638b5a2666ff9fb2718ef0e0d544e6f">set_highlight_attribute</a>(terminalpp::attribute <span class="keyword">const</span> &amp;attr);</div>
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span> </div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    <span class="keyword">struct </span>impl;</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    std::unique_ptr&lt;impl&gt; pimpl_;</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>};</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    <span class="comment">//* =====================================================================</span></div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    <span class="comment">//* =====================================================================</span></div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classmunin_1_1scroll__pane.html#aae9de14984dd88826ddf486e2a34bac4">set_lowlight_attribute</a>(terminalpp::attribute <span class="keyword">const</span> &amp;attr);</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <a class="code hl_function" href="classmunin_1_1scroll__pane.html#a5f5b0fa25b19af2d6922fbdfdc737f8a">scroll_pane</a>(</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>        std::shared_ptr&lt;component&gt; <span class="keyword">const</span> &amp;<a class="code hl_class" href="classmunin_1_1frame.html">frame</a>,</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        std::shared_ptr&lt;component&gt; <span class="keyword">const</span> &amp;<a class="code hl_class" href="classmunin_1_1viewport.html">viewport</a>,</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>        std::shared_ptr&lt;component&gt; <span class="keyword">const</span> &amp;inner_component);</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="keyword">struct </span>impl;</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    std::unique_ptr&lt;impl&gt; pimpl_;</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>};</div>
 </div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span> </div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span><span class="comment">//* =========================================================================</span></div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="comment">//* =========================================================================</span></div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>MUNIN_EXPORT</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>std::shared_ptr&lt;scroll_pane&gt; make_scroll_pane(</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    std::shared_ptr&lt;component&gt; <span class="keyword">const</span> &amp;inner_component);</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span> </div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="comment">//* =========================================================================</span></div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="comment">//* =========================================================================</span></div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>MUNIN_EXPORT</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>std::shared_ptr&lt;scroll_pane&gt; make_scroll_pane(</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    std::shared_ptr&lt;component&gt; <span class="keyword">const</span> &amp;inner_component,</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    std::unique_ptr&lt;viewport::resize_strategy&gt; strategy);</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span> </div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>}  <span class="comment">// namespace munin</span></div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span> </div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="comment">//* =========================================================================</span></div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span><span class="comment">//* =========================================================================</span></div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>MUNIN_EXPORT</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>std::shared_ptr&lt;scroll_pane&gt; make_scroll_pane(</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    std::shared_ptr&lt;component&gt; <span class="keyword">const</span> &amp;inner_component);</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span> </div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span><span class="comment">//* =========================================================================</span></div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span><span class="comment">//* =========================================================================</span></div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>MUNIN_EXPORT</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>std::shared_ptr&lt;scroll_pane&gt; make_scroll_pane(</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    std::shared_ptr&lt;component&gt; <span class="keyword">const</span> &amp;inner_component,</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    std::unique_ptr&lt;viewport::resize_strategy&gt; strategy);</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span></div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>MUNIN_EXPORT std::shared_ptr&lt;scroll_pane&gt; make_scroll_pane_with_ranges(</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    std::shared_ptr&lt;component&gt; content,</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    std::shared_ptr&lt;bounded_range&gt; horizontal,</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    std::shared_ptr&lt;bounded_range&gt; vertical);</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>}  <span class="comment">// namespace munin</span></div>
 <div class="ttc" id="aclassmunin_1_1frame_html"><div class="ttname"><a href="classmunin_1_1frame.html">munin::frame</a></div><div class="ttdoc">A base class for frames that exposes the border widths.</div><div class="ttdef"><b>Definition</b> frame.hpp:13</div></div>
 <div class="ttc" id="aclassmunin_1_1framed__component_html_a4fa4e1cf5c910c98787dc0dd879297cd"><div class="ttname"><a href="classmunin_1_1framed__component.html#a4fa4e1cf5c910c98787dc0dd879297cd">munin::framed_component::framed_component</a></div><div class="ttdeci">framed_component(std::shared_ptr&lt; frame &gt; outer_frame, std::shared_ptr&lt; component &gt; inner_component)</div><div class="ttdoc">Constructor.</div><div class="ttdef"><b>Definition</b> framed_component.cpp:91</div></div>
-<div class="ttc" id="aclassmunin_1_1scroll__pane_html_a5f5b0fa25b19af2d6922fbdfdc737f8a"><div class="ttname"><a href="classmunin_1_1scroll__pane.html#a5f5b0fa25b19af2d6922fbdfdc737f8a">munin::scroll_pane::scroll_pane</a></div><div class="ttdeci">scroll_pane(std::shared_ptr&lt; component &gt; const &amp;inner_component)</div><div class="ttdoc">Constructor.</div><div class="ttdef"><b>Definition</b> scroll_pane.cpp:34</div></div>
-<div class="ttc" id="aclassmunin_1_1scroll__pane_html_aae9de14984dd88826ddf486e2a34bac4"><div class="ttname"><a href="classmunin_1_1scroll__pane.html#aae9de14984dd88826ddf486e2a34bac4">munin::scroll_pane::set_lowlight_attribute</a></div><div class="ttdeci">void set_lowlight_attribute(terminalpp::attribute const &amp;attr)</div><div class="ttdoc">Sets the attribute of the elements when the inner component does not have focus.</div><div class="ttdef"><b>Definition</b> scroll_pane.cpp:89</div></div>
+<div class="ttc" id="aclassmunin_1_1scroll__pane_html_a2223f188510ed70e672fbb7801b965eb"><div class="ttname"><a href="classmunin_1_1scroll__pane.html#a2223f188510ed70e672fbb7801b965eb">munin::scroll_pane::set_horizontal_range</a></div><div class="ttdeci">void set_horizontal_range(std::shared_ptr&lt; bounded_range &gt; range)</div><div class="ttdoc">Replace the horizontal binding and synchronise immediately.</div><div class="ttdef"><b>Definition</b> scroll_pane.cpp:114</div></div>
+<div class="ttc" id="aclassmunin_1_1scroll__pane_html_a4b30922889019d3998b1fd8b6ddf08e3"><div class="ttname"><a href="classmunin_1_1scroll__pane.html#a4b30922889019d3998b1fd8b6ddf08e3">munin::scroll_pane::get_horizontal_range</a></div><div class="ttdeci">std::shared_ptr&lt; bounded_range &gt; get_horizontal_range() const</div><div class="ttdoc">Access this view&#39;s horizontal scrolling state.</div><div class="ttdef"><b>Definition</b> scroll_pane.cpp:109</div></div>
+<div class="ttc" id="aclassmunin_1_1scroll__pane_html_a576befbdbb82a209cf6d982688787ea7"><div class="ttname"><a href="classmunin_1_1scroll__pane.html#a576befbdbb82a209cf6d982688787ea7">munin::scroll_pane::set_vertical_anchor</a></div><div class="ttdeci">void set_vertical_anchor(std::unique_ptr&lt; viewport::vertical_anchor &gt; anchor)</div><div class="ttdoc">Resolve vertical scrolling through a logical content position.</div><div class="ttdef"><b>Definition</b> scroll_pane.cpp:103</div></div>
+<div class="ttc" id="aclassmunin_1_1scroll__pane_html_a5f5b0fa25b19af2d6922fbdfdc737f8a"><div class="ttname"><a href="classmunin_1_1scroll__pane.html#a5f5b0fa25b19af2d6922fbdfdc737f8a">munin::scroll_pane::scroll_pane</a></div><div class="ttdeci">scroll_pane(std::shared_ptr&lt; component &gt; const &amp;inner_component)</div><div class="ttdoc">Constructor.</div><div class="ttdef"><b>Definition</b> scroll_pane.cpp:22</div></div>
+<div class="ttc" id="aclassmunin_1_1scroll__pane_html_aaa4ece85fe150694ecce353d822710ff"><div class="ttname"><a href="classmunin_1_1scroll__pane.html#aaa4ece85fe150694ecce353d822710ff">munin::scroll_pane::set_vertical_range</a></div><div class="ttdeci">void set_vertical_range(std::shared_ptr&lt; bounded_range &gt; range)</div><div class="ttdoc">Replace the vertical binding and synchronise immediately.</div><div class="ttdef"><b>Definition</b> scroll_pane.cpp:124</div></div>
+<div class="ttc" id="aclassmunin_1_1scroll__pane_html_aae9de14984dd88826ddf486e2a34bac4"><div class="ttname"><a href="classmunin_1_1scroll__pane.html#aae9de14984dd88826ddf486e2a34bac4">munin::scroll_pane::set_lowlight_attribute</a></div><div class="ttdeci">void set_lowlight_attribute(terminalpp::attribute const &amp;attr)</div><div class="ttdoc">Sets the attribute of the elements when the inner component does not have focus.</div><div class="ttdef"><b>Definition</b> scroll_pane.cpp:76</div></div>
 <div class="ttc" id="aclassmunin_1_1scroll__pane_html_ac26888e6865300d106fee4ca4381e77a"><div class="ttname"><a href="classmunin_1_1scroll__pane.html#ac26888e6865300d106fee4ca4381e77a">munin::scroll_pane::~scroll_pane</a></div><div class="ttdeci">~scroll_pane() override</div><div class="ttdoc">Destructor.</div></div>
-<div class="ttc" id="aclassmunin_1_1scroll__pane_html_ad638b5a2666ff9fb2718ef0e0d544e6f"><div class="ttname"><a href="classmunin_1_1scroll__pane.html#ad638b5a2666ff9fb2718ef0e0d544e6f">munin::scroll_pane::set_highlight_attribute</a></div><div class="ttdeci">void set_highlight_attribute(terminalpp::attribute const &amp;attr)</div><div class="ttdoc">Sets the attribute of the elements when the inner component has focus.</div><div class="ttdef"><b>Definition</b> scroll_pane.cpp:81</div></div>
-<div class="ttc" id="aclassmunin_1_1viewport_html"><div class="ttname"><a href="classmunin_1_1viewport.html">munin::viewport</a></div><div class="ttdoc">A component that tracks a subset of another, larger component and shows only a section of it.</div><div class="ttdef"><b>Definition</b> viewport.hpp:12</div></div>
+<div class="ttc" id="aclassmunin_1_1scroll__pane_html_ad638b5a2666ff9fb2718ef0e0d544e6f"><div class="ttname"><a href="classmunin_1_1scroll__pane.html#ad638b5a2666ff9fb2718ef0e0d544e6f">munin::scroll_pane::set_highlight_attribute</a></div><div class="ttdeci">void set_highlight_attribute(terminalpp::attribute const &amp;attr)</div><div class="ttdoc">Sets the attribute of the elements when the inner component has focus.</div><div class="ttdef"><b>Definition</b> scroll_pane.cpp:68</div></div>
+<div class="ttc" id="aclassmunin_1_1scroll__pane_html_aefabcba2ad29314e29b099314f7771aa"><div class="ttname"><a href="classmunin_1_1scroll__pane.html#aefabcba2ad29314e29b099314f7771aa">munin::scroll_pane::get_vertical_range</a></div><div class="ttdeci">std::shared_ptr&lt; bounded_range &gt; get_vertical_range() const</div><div class="ttdoc">Access this view&#39;s vertical scrolling state.</div><div class="ttdef"><b>Definition</b> scroll_pane.cpp:119</div></div>
+<div class="ttc" id="aclassmunin_1_1viewport_html"><div class="ttname"><a href="classmunin_1_1viewport.html">munin::viewport</a></div><div class="ttdoc">A component that tracks a subset of another, larger component and shows only a section of it.</div><div class="ttdef"><b>Definition</b> viewport.hpp:13</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

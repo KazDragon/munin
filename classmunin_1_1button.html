@@ -24,7 +24,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="raven.jpg"/></td>
   <td id="projectalign">
-   <div id="projectname">Munin<span id="projectnumber">&#160;1.0.1.1</span>
+   <div id="projectname">Munin<span id="projectnumber">&#160;1.0.2.1</span>
    </div>
    <div id="projectbrief">A text-based gui component library built on Terminal++</div>
   </td>
@@ -78,6 +78,7 @@ $(function() {
 <div id="doc-content">
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-attribs">Public Attributes</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
@@ -102,11 +103,21 @@ Inheritance diagram for munin::button:</div>
   </map>
 </div></div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:impl" id="r_impl"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>impl</b></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a84063a95bc74bb7d5729e568d2614d26" id="r_a84063a95bc74bb7d5729e568d2614d26"><td class="memItemLeft" align="right" valign="top"><a id="a84063a95bc74bb7d5729e568d2614d26" name="a84063a95bc74bb7d5729e568d2614d26"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>button</b> (terminalpp::string text)</td></tr>
 <tr class="memdesc:a84063a95bc74bb7d5729e568d2614d26"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor. <br /></td></tr>
+<tr class="memitem:a9b02f5b41800b860550e9606b7d2fb9e" id="r_a9b02f5b41800b860550e9606b7d2fb9e"><td class="memItemLeft" align="right" valign="top"><a id="a9b02f5b41800b860550e9606b7d2fb9e" name="a9b02f5b41800b860550e9606b7d2fb9e"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>~button</b> () override</td></tr>
+<tr class="memdesc:a9b02f5b41800b860550e9606b7d2fb9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. <br /></td></tr>
+<tr class="memitem:a8b4c0a7d9807e97eef6db07dc8b0c350" id="r_a8b4c0a7d9807e97eef6db07dc8b0c350"><td class="memItemLeft" align="right" valign="top"><a id="a8b4c0a7d9807e97eef6db07dc8b0c350" name="a8b4c0a7d9807e97eef6db07dc8b0c350"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>set_text</b> (terminalpp::string const &amp;text)</td></tr>
+<tr class="memdesc:a8b4c0a7d9807e97eef6db07dc8b0c350"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace the label with fixed text, releasing any live binding. <br /></td></tr>
 <tr class="inherit_header pub_methods_classmunin_1_1composite__component"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classmunin_1_1composite__component')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classmunin_1_1composite__component.html">munin::composite_component</a></td></tr>
 <tr class="memitem:a0f5e7aba73773f38d04bfbb45cc4e61a inherit pub_methods_classmunin_1_1composite__component" id="r_a0f5e7aba73773f38d04bfbb45cc4e61a"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>composite_component</b> ()</td></tr>
@@ -119,6 +130,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a0dc440582ea085062eac7ce25ae1bfe4 inherit pub_methods_classmunin_1_1component" id="r_a0dc440582ea085062eac7ce25ae1bfe4"><td class="memItemLeft" align="right" valign="top">
 virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~component</b> ()=default</td></tr>
 <tr class="memdesc:a0dc440582ea085062eac7ce25ae1bfe4 inherit pub_methods_classmunin_1_1component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. <br /></td></tr>
+<tr class="memitem:ade25316d7ae06bb295cc8cb53ce5149b inherit pub_methods_classmunin_1_1component" id="r_ade25316d7ae06bb295cc8cb53ce5149b"><td class="memItemLeft" align="right" valign="top">
+void&#160;</td><td class="memItemRight" valign="bottom"><b>set_model</b> (std::shared_ptr&lt; <a class="el" href="classmunin_1_1model__base.html">model_base</a> const &gt; source)</td></tr>
+<tr class="memdesc:ade25316d7ae06bb295cc8cb53ce5149b inherit pub_methods_classmunin_1_1component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bind the primary presentation role to a live source. Throws std::invalid_argument for a null or incompatible source, including components without a primary model role. If subscription throws, the previous binding remains active. The initial refresh runs after the new binding is installed. Keep the component alive and its binding unchanged during synchronous refresh, including any callbacks it invokes. Nested value updates through <a class="el" href="classmunin_1_1value__model.html#a8ef45bcee4cb1355e4e38d753f48d899" title="Publish every assignment, even equal or non-comparable values. Nested writes wait for all observers o...">value_model::set</a> are supported. <br /></td></tr>
 <tr class="memitem:a171cff652c3a276a182901412ef5e376 inherit pub_methods_classmunin_1_1component" id="r_a171cff652c3a276a182901412ef5e376"><td class="memItemLeft" align="right" valign="top">
 void&#160;</td><td class="memItemRight" valign="bottom"><b>set_position</b> (terminalpp::point const &amp;position)</td></tr>
 <tr class="memdesc:a171cff652c3a276a182901412ef5e376 inherit pub_methods_classmunin_1_1component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the position of this component. This does not cause a redraw, on the basis that the entity performing the move (usually a layout manager) knows about it, and is better informed about all regions redrawn. <br /></td></tr>
@@ -199,6 +213,8 @@ boost::signals2::signal&lt; void()&gt;&#160;</td><td class="memItemRight" valign
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
+<tr class="memitem:a23847e6127a6ef30b08b4a31badb1005" id="r_a23847e6127a6ef30b08b4a31badb1005"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a23847e6127a6ef30b08b4a31badb1005">do_set_model</a> (std::shared_ptr&lt; <a class="el" href="classmunin_1_1model__base.html">model_base</a> const &gt; source) override</td></tr>
+<tr class="memdesc:a23847e6127a6ef30b08b4a31badb1005"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bind the primary presentation model.  <br /></td></tr>
 <tr class="memitem:a42d380d0894468967811b7c7c0662898" id="r_a42d380d0894468967811b7c7c0662898"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42d380d0894468967811b7c7c0662898">do_event</a> (std::any const &amp;<a class="el" href="classmunin_1_1component.html#ab97d8cce36ea8819625ff40e8fa095d9">event</a>, <a class="el" href="classmunin_1_1event__context.html">event_context</a> &amp;context) override</td></tr>
 <tr class="memdesc:a42d380d0894468967811b7c7c0662898"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by <a class="el" href="classmunin_1_1component.html#ab97d8cce36ea8819625ff40e8fa095d9" title="Send an event to the component with dispatch context. This may be of any type. A component must speci...">event()</a> with dispatch context. Derived classes must override this function in order to handle events in a custom manner.  <br /></td></tr>
 <tr class="memitem:a4a8e03c3139bd28f3d784ee04bb1166b" id="r_a4a8e03c3139bd28f3d784ee04bb1166b"><td class="memItemLeft" align="right" valign="top">nlohmann::json&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a8e03c3139bd28f3d784ee04bb1166b">do_to_json</a> () const override</td></tr>
@@ -290,6 +306,35 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>can_receive_focus</b>
 <p>Called by <a class="el" href="classmunin_1_1component.html#ab97d8cce36ea8819625ff40e8fa095d9" title="Send an event to the component with dispatch context. This may be of any type. A component must speci...">event()</a> with dispatch context. Derived classes must override this function in order to handle events in a custom manner. </p>
 
 <p>Reimplemented from <a class="el" href="classmunin_1_1basic__component.html#afb7a66a88d7589cfa246cc1078ed912b">munin::basic_component</a>.</p>
+
+</div>
+</div>
+<a id="a23847e6127a6ef30b08b4a31badb1005" name="a23847e6127a6ef30b08b4a31badb1005"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23847e6127a6ef30b08b4a31badb1005">&#9670;&#160;</a></span>do_set_model()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void munin::button::do_set_model </td>
+          <td>(</td>
+          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="classmunin_1_1model__base.html">model_base</a> const &gt;</td>          <td class="paramname"><span class="paramname"><em>source</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Bind the primary presentation model. </p>
+
+<p>Reimplemented from <a class="el" href="classmunin_1_1component.html#a93ffdfc7134a857c07bd97e0c6534d1d">munin::component</a>.</p>
 
 </div>
 </div>
