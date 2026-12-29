@@ -1,9 +1,9 @@
 #include "munin/filled_box.hpp"
 
+#include "munin/constant_model.hpp"
 #include "munin/render_surface.hpp"
 
 #include <terminalpp/algorithm/for_each_in_region.hpp>
-
 
 namespace munin {
 
@@ -11,7 +11,15 @@ namespace munin {
 // CONSTRUCTOR
 // ==========================================================================
 filled_box::filled_box(terminalpp::element const &element)
-  : filled_box([element](auto) { return element; })
+  : fill_(
+        make_constant_model(element),
+        [this] {
+            fill_function_ = {};
+            on_redraw({
+                {{}, get_size()}
+            });
+        }),
+    preferred_size_({1, 1})
 {
 }
 
@@ -19,8 +27,17 @@ filled_box::filled_box(terminalpp::element const &element)
 // CONSTRUCTOR
 // ==========================================================================
 filled_box::filled_box(std::function<fill_function_type> fill_function)
-  : fill_function_(std::move(fill_function)), preferred_size_({1, 1})
+  : filled_box()
 {
+    fill_function_ = std::move(fill_function);
+}
+
+// ==========================================================================
+// DO_SET_MODEL
+// ==========================================================================
+void filled_box::do_set_model(std::shared_ptr<model_base const> source)
+{
+    fill_.bind(std::move(source));
 }
 
 // ==========================================================================
@@ -54,7 +71,8 @@ terminalpp::extent filled_box::do_get_preferred_size() const
 void filled_box::do_draw(
     render_surface &surface, terminalpp::rectangle const &region) const
 {
-    auto const element = fill_function_(surface);
+    auto const element =
+        fill_function_ ? fill_function_(surface) : *fill_.snapshot();
 
     terminalpp::for_each_in_region(
         surface,
@@ -92,6 +110,15 @@ std::shared_ptr<filled_box> make_fill(
     std::function<terminalpp::element(render_surface &)> fill_function)
 {
     return std::make_shared<filled_box>(std::move(fill_function));
+}
+
+// ==========================================================================
+// MAKE_FILL_FROM_MODEL
+// ==========================================================================
+std::shared_ptr<filled_box> make_fill_from_model(
+    std::shared_ptr<model<terminalpp::element> const> source)
+{
+    return make_fill(' ') | with_model(std::move(source));
 }
 
 }  // namespace munin

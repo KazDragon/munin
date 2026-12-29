@@ -222,4 +222,20 @@ std::shared_ptr<scroll_frame> make_scroll_frame()
     return std::make_shared<scroll_frame>();
 }
 
+void scroll_frame::set_horizontal_range(std::shared_ptr<bounded_range> range)
+{
+    pimpl_->horizontal_scrollbar_->set_range(std::move(range));
+}
+
+void scroll_frame::set_vertical_range(std::shared_ptr<bounded_range> range)
+{
+    pimpl_->vertical_scrollbar_->set_range(std::move(range));
+}
+std::shared_ptr<scroll_frame> make_scroll_frame_with_ranges(
+    std::shared_ptr<bounded_range> horizontal,
+    std::shared_ptr<bounded_range> vertical)
+{
+    return make_scroll_frame() | with_horizontal_range{std::move(horizontal)}
+         | with_vertical_range{std::move(vertical)};
+}
 }  // namespace munin

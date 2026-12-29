@@ -132,6 +132,12 @@ auto columns(Children &&...children)
     return view(
         make_vertical_strip_layout(), std::forward<Children>(children)...);
 }
+/// \brief Position a child within the space allocated to its container.
+inline auto aligned(std::shared_ptr<component> const &child, alignment position)
+{
+    return view(make_aligned_layout(), child, position);
+}
+
 inline auto centred(std::shared_ptr<component> const &child)
 {
     return view(make_aligned_layout(), child);

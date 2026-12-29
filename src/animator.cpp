@@ -2,7 +2,6 @@
 
 #include <boost/range/algorithm/lower_bound.hpp>
 #include <boost/range/algorithm_ext/erase.hpp>
-#include <boost/range/iterator_range.hpp>
 
 #include <deque>
 #include <memory>
@@ -92,12 +91,13 @@ void animator::redraw_components()
 {
     auto const current_time = now();
 
-    // Select the requests whose timers have expired and send their redraw
-    // events, and then remove the requests.  Note that their event is
-    // asynchronous to the actual component redraws, so the collection of
-    // requests is unchanged by this action.
-    auto const expired_requests = boost::make_iterator_range(
-        pimpl_->animation_requests.begin(), pimpl_->lower_bound(current_time));
+    // A console host can repaint immediately and schedule another frame.
+    // Detach this batch before calling observers that may mutate the queue.
+    auto &requests = pimpl_->animation_requests;
+    auto const end = pimpl_->lower_bound(current_time);
+    std::deque<impl::animation_request> const expired_requests(
+        requests.begin(), end);
+    requests.erase(requests.begin(), end);
 
     for (auto const &request : expired_requests)
     {
@@ -106,8 +106,6 @@ void animator::redraw_components()
             comp->on_redraw({request.bounds});
         }
     }
-
-    boost::erase(pimpl_->animation_requests, expired_requests);
 
     // Finally, if there are remaining animation requests, then set the timer
     // so that it would expire on the next such request.

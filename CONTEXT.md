@@ -8,6 +8,24 @@ This context defines the user-interface vocabulary specific to Munin as a termin
 A renderable Munin UI element that owns bounds, focus behavior, event handling, and JSON introspection.
 _Avoid_: Widget node, control object
 
+**Model**:
+A source of current presentation data that multiple Components can observe independently of focus and input dispatch.
+
+**Publication**:
+A coordinated update of a root Model and its Derived Models. Every related value is current before any observer runs. Presentation observers may reconcile local interaction state without issuing application commands or writing back into the Publication.
+
+**Derived Model**:
+A read-only presentation value calculated from a root Model. Equivalent results can suppress view refreshes. Application outcomes remain separate events, even when they repeat.
+
+**Binding**:
+A relationship owned by a Component that keeps one of its presentation roles synchronised with a Model. Replacing a Binding affects only that role on that Component.
+
+**Bounded Range**:
+A writable Model describing one visible interval within a content extent. It clamps the offset as the extent or visible span changes. A Viewport and its scrollbars can share the same range.
+
+**Viewport**:
+A Component presenting a region of another Component. Its resize strategy determines the tracked allocation. Each axis has its own Bounded Range, so views of shared content can scroll independently.
+
 **Automation ID**:
 A stable, authored identifier attached to a **Component** so automation can locate it independently of label text, layout position, or tree path.
 _Avoid_: Label, selector text, DOM path
@@ -47,12 +65,6 @@ _Avoid_: Flat global focus flag, single-node-only focus model
 **Focused Leaf**:
 The innermost focused **Component** at the end of the current **Focus Path**.
 _Avoid_: Whole focus path, arbitrary highlighted ancestor
-
-**Single-line editor**:
-A focusable **Component** that owns text editing, the caret and cursor position. A positive input limit enables horizontal scrolling. Input beyond that limit puts the editor in overflow until the excess has been undone or the field cleared. The application decides how to respond to acceptance and overflow.
-
-**Password editor**:
-A **Single-line editor** whose drawing and **Introspection JSON** expose masks and editing metadata. The application can take the secret through a dedicated operation that clears the editor on success. An overflowing password cannot be taken as a truncated value.
 
 ## Relationships
 

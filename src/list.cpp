@@ -2,12 +2,15 @@
 
 #include <boost/range/adaptor/transformed.hpp>
 #include <boost/range/algorithm/max_element.hpp>
+#include <munin/constant_model.hpp>
+#include <munin/detail/model_binding.hpp>
 #include <munin/render_surface.hpp>
 #include <nlohmann/json.hpp>
 #include <terminalpp/algorithm/for_each_in_region.hpp>
 #include <terminalpp/mouse.hpp>
 #include <terminalpp/virtual_key.hpp>
 
+#include <algorithm>
 #include <memory>
 
 namespace munin {
@@ -26,6 +29,7 @@ struct list::impl
     // ======================================================================
     [[nodiscard]] terminalpp::extent get_preferred_size() const
     {
+        auto const items = items_.snapshot();
         using boost::adaptors::transformed;
 
         auto const &string_size = [](terminalpp::string const &item) {
@@ -33,12 +37,12 @@ struct list::impl
         };
 
         auto const preferred_width = terminalpp::coordinate_type(
-            items_.empty()
+            items->empty()
                 ? 0
-                : *boost::max_element(items_ | transformed(string_size)));
+                : *boost::max_element(*items | transformed(string_size)));
 
         auto const preferred_height =
-            static_cast<terminalpp::coordinate_type>(items_.size());
+            static_cast<terminalpp::coordinate_type>(items->size());
 
         return {preferred_width, preferred_height};
     }
@@ -48,9 +52,7 @@ struct list::impl
     // ======================================================================
     [[nodiscard]] terminalpp::point get_cursor_position() const
     {
-        return selected_item_index_
-                 ? terminalpp::point(0, *selected_item_index_)
-                 : terminalpp::point(0, 0);
+        return {0, self_.get_selected_item_index().value_or(0)};
     }
 
     // ======================================================================
@@ -59,18 +61,19 @@ struct list::impl
     void draw(
         render_surface &surface, terminalpp::rectangle const &region) const
     {
+        auto const items = items_.snapshot();
+        auto const selected = selection_for(items->size());
         terminalpp::for_each_in_region(
             surface,
             region,
-            [this](auto &elem, auto const column, auto const row) {
-                elem = row < items_.size() && column < items_[row].size()
-                         ? items_[row][column]
+            [&](auto &elem, auto const column, auto const row) {
+                elem = row < items->size() && column < (*items)[row].size()
+                         ? (*items)[row][column]
                          : ' ';
 
                 elem.attribute_.polarity_ =
-                    selected_item_index_ && *selected_item_index_ == row
-                        ? terminalpp::graphics::polarity::negative
-                        : terminalpp::graphics::polarity::positive;
+                    selected == row ? terminalpp::graphics::polarity::negative
+                                    : terminalpp::graphics::polarity::positive;
             });
     }
 
@@ -80,7 +83,7 @@ struct list::impl
     void handle_mouse_report(terminalpp::mouse::event const &ev)
     {
         if (auto const clicked_row = ev.position_.y_;
-            clicked_row < items_.size())
+            clicked_row < items_.snapshot()->size())
         {
             self_.select_item(clicked_row);
         }
@@ -95,7 +98,8 @@ struct list::impl
     // ======================================================================
     void handle_cursor_up()
     {
-        if (!items_.empty())
+        auto const items = items_.snapshot();
+        if (!items->empty())
         {
             if (auto const current_item = self_.get_selected_item_index();
                 current_item.has_value())
@@ -107,7 +111,7 @@ struct list::impl
             else
             {
                 self_.select_item(
-                    std::optional(static_cast<int>(items_.size() - 1)));
+                    std::optional(static_cast<int>(items->size() - 1)));
             }
         }
     }
@@ -117,13 +121,14 @@ struct list::impl
     // ======================================================================
     void handle_cursor_down()
     {
-        if (!items_.empty())
+        auto const items = items_.snapshot();
+        if (!items->empty())
         {
             if (auto const current_item = self_.get_selected_item_index();
                 current_item.has_value())
             {
                 self_.select_item(
-                    *current_item == items_.size() - 1
+                    *current_item == items->size() - 1
                         ? std::nullopt
                         : std::optional<int>(*current_item + 1));
             }
@@ -165,17 +170,53 @@ struct list::impl
         {
             handle_mouse_report(*mouse_report);
         }
-        else if (auto const *keypress =
-                     std::any_cast<terminalpp::virtual_key>(&ev);
-                 keypress != nullptr)
+        else if (
+            auto const *keypress = std::any_cast<terminalpp::virtual_key>(&ev);
+            keypress != nullptr)
         {
             handle_keypress(*keypress);
         }
     }
 
+    // ======================================================================
+    // SELECTION_FOR
+    // ======================================================================
+    [[nodiscard]] std::optional<int> selection_for(std::size_t count) const
+    {
+        // Another subscriber may query us before our refresh runs. Only
+        // apply a previous clamp to the publication that caused it.
+        auto const request = selection_->snapshot();
+        auto const index =
+            request == reconciled_request_ ? reconciled_index_ : *request;
+        if (!index || *index < 0 || count == 0) return {};
+        return std::min(*index, static_cast<int>(count - 1));
+    }
+
+    // ======================================================================
+    // REFRESH
+    // ======================================================================
+    void refresh(bool items_changed)
+    {
+        reconciled_index_ = selection_for(items_.snapshot()->size());
+        reconciled_request_ = selection_->snapshot();
+        self_.on_item_changed();
+        self_.on_cursor_position_changed();
+        if (items_changed) self_.on_preferred_size_changed();
+        self_.on_redraw({
+            {{}, self_.get_size()}
+        });
+    }
+
     list &self_;
-    std::vector<terminalpp::string> items_;
-    std::optional<int> selected_item_index_;
+    detail::model_binding<std::vector<terminalpp::string>> items_{
+        make_constant_model(std::vector<terminalpp::string>{}),
+        [this] { refresh(true); }};
+    std::shared_ptr<value_model<std::optional<int>>> selection_ =
+        make_model(std::optional<int>{});
+    boost::signals2::scoped_connection connection_{
+        selection_->observe([this] { refresh(false); })};
+    std::shared_ptr<std::optional<int> const> reconciled_request_;
+    std::optional<int> reconciled_index_;
 };
 
 // ==========================================================================
@@ -195,7 +236,7 @@ list::~list() = default;
 // ==========================================================================
 std::optional<int> list::get_selected_item_index() const
 {
-    return pimpl_->selected_item_index_;
+    return pimpl_->selection_for(pimpl_->items_.snapshot()->size());
 }
 
 // ==========================================================================
@@ -207,14 +248,32 @@ void list::select_item(std::optional<int> const &index)
     // item in the list, otherwise it is a programming error.
     assert(!index.has_value() || index >= 0);
     assert(
-        !index.has_value() || index < static_cast<int>(pimpl_->items_.size()));
+        !index.has_value()
+        || index < static_cast<int>(pimpl_->items_.snapshot()->size()));
 
-    pimpl_->selected_item_index_ = index;
-    on_item_changed();
-    on_cursor_position_changed();
-    on_redraw({
-        {{}, get_size()}
-    });
+    pimpl_->selection_->set(index);
+}
+
+// ==========================================================================
+// SET_SELECTION_MODEL
+// ==========================================================================
+void list::set_selection_model(
+    std::shared_ptr<value_model<std::optional<int>>> source)
+{
+    if (!source)
+        throw std::invalid_argument("Cannot bind a null selection model");
+    pimpl_->connection_ = source->observe([this] { pimpl_->refresh(false); });
+    pimpl_->selection_ = std::move(source);
+    pimpl_->reconciled_request_.reset();
+    pimpl_->refresh(false);
+}
+
+// ==========================================================================
+// DO_SET_MODEL
+// ==========================================================================
+void list::do_set_model(std::shared_ptr<model_base const> source)
+{
+    pimpl_->items_.bind(std::move(source));
 }
 
 // ==========================================================================
@@ -222,20 +281,7 @@ void list::select_item(std::optional<int> const &index)
 // ==========================================================================
 void list::set_items(std::vector<terminalpp::string> const &items)
 {
-    pimpl_->items_ = items;
-    pimpl_->selected_item_index_ =
-        !pimpl_->selected_item_index_.has_value() || pimpl_->items_.empty()
-            ? std::nullopt
-        : *pimpl_->selected_item_index_ < pimpl_->items_.size()  // NOLINT
-            ? pimpl_->selected_item_index_
-            : std::optional(static_cast<int>(pimpl_->items_.size() - 1));
-
-    on_item_changed();
-    on_cursor_position_changed();
-    on_preferred_size_changed();
-    on_redraw({
-        {{}, get_size()}
-    });
+    pimpl_->items_.bind(make_constant_model(items));
 }
 
 // ==========================================================================
@@ -281,16 +327,17 @@ nlohmann::json list::do_to_json() const
     ])"_json;
 
     auto json = basic_component::do_to_json().patch(patch);
-    json["items"]["size"] = pimpl_->items_.size();
+    auto const items = pimpl_->items_.snapshot();
+    json["items"]["size"] = items->size();
 
-    for (size_t index = 0; index < pimpl_->items_.size(); ++index)
+    for (size_t index = 0; index < items->size(); ++index)
     {
         json["items"]["content"][index] =
-            terminalpp::to_string(pimpl_->items_[index]);
+            terminalpp::to_string((*items)[index]);
     }
-    if (pimpl_->selected_item_index_.has_value())
+    if (auto const selected = pimpl_->selection_for(items->size()))
     {
-        json["selected_item_index"] = *pimpl_->selected_item_index_;
+        json["selected_item_index"] = *selected;
     }
     else
     {
@@ -306,6 +353,15 @@ nlohmann::json list::do_to_json() const
 std::shared_ptr<list> make_list()
 {
     return std::make_shared<list>();
+}
+
+// ==========================================================================
+// MAKE_LIST_FROM_MODEL
+// ==========================================================================
+std::shared_ptr<list> make_list_from_model(
+    std::shared_ptr<model<std::vector<terminalpp::string>> const> source)
+{
+    return make_list() | with_model(std::move(source));
 }
 
 }  // namespace munin

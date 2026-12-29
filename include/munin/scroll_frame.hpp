@@ -1,4 +1,5 @@
 #pragma once
+#include "munin/bounded_range.hpp"
 #include "munin/frame.hpp"
 
 #include <memory>
@@ -11,6 +12,12 @@ namespace munin {
 class MUNIN_EXPORT scroll_frame : public frame
 {
 public:
+    /// Replace the vertical binding and synchronise immediately.
+    void set_vertical_range(std::shared_ptr<bounded_range> range);
+
+    /// Replace the horizontal binding and synchronise immediately.
+    void set_horizontal_range(std::shared_ptr<bounded_range> range);
+
     //* =====================================================================
     /// \brief Constructor
     //* =====================================================================
@@ -102,4 +109,8 @@ private:
 MUNIN_EXPORT
 std::shared_ptr<scroll_frame> make_scroll_frame();
 
+/// Create a scroll_frame with explicit horizontal and vertical ranges.
+MUNIN_EXPORT std::shared_ptr<scroll_frame> make_scroll_frame_with_ranges(
+    std::shared_ptr<bounded_range> horizontal,
+    std::shared_ptr<bounded_range> vertical);
 }  // namespace munin

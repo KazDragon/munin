@@ -1,4 +1,6 @@
+#pragma once
 #include "munin/basic_component.hpp"
+#include "munin/bounded_range.hpp"
 
 #include <terminalpp/element.hpp>
 
@@ -12,6 +14,9 @@ namespace munin {
 class MUNIN_EXPORT vertical_scrollbar : public basic_component
 {
 public:
+    /// Observe a range immediately. Legacy slider setters detach this binding.
+    void set_range(std::shared_ptr<bounded_range> range);
+
     //* =====================================================================
     /// \brief Constructor
     //* =====================================================================
@@ -25,13 +30,8 @@ public:
     //* =====================================================================
     /// \brief Sets the slider position.
     ///
-    /// y_position and height relate the the bounds of the viewport that this
-    /// scrollbar is showing.  For example, if a viewport has size 20, and
-    /// the underlying component is size 50, then the height of the slider
-    /// would be (50 - 20) = 30, which corresponds to the number of possible
-    /// places for the viewport to be based.  y_position thus relates to the
-    /// where the viewport is based.
-    ///
+    /// height is the inclusive maximum offset. For example, a viewport
+    /// showing 20 cells out of 50 has offsets from 0 to 30.
     /// If height is zero, then that indicates that the entire underlying
     /// component is in view, and therefore no slider is shown.
     //* =====================================================================
@@ -125,4 +125,7 @@ private:
 MUNIN_EXPORT
 std::shared_ptr<vertical_scrollbar> make_vertical_scrollbar();
 
+/// Create a scrollbar following a shared range.
+MUNIN_EXPORT std::shared_ptr<vertical_scrollbar>
+make_vertical_scrollbar_with_range(std::shared_ptr<bounded_range> range);
 }  // namespace munin

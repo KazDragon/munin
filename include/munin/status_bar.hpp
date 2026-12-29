@@ -1,6 +1,7 @@
 #pragma once
 
 #include "munin/basic_component.hpp"
+#include "munin/model.hpp"
 
 #include <terminalpp/string.hpp>
 
@@ -33,6 +34,10 @@ public:
     void set_message(terminalpp::string const &message);
 
 private:
+    /// \brief Follow a terminal string. Every publication restarts the marquee.
+    void do_set_model(std::shared_ptr<model_base const> source) override;
+    void message_changed();
+
     //* =====================================================================
     /// \brief Called by get_preferred_size().  Derived classes must override
     /// this function in order to get the size of the component in a custom
@@ -67,5 +72,12 @@ private:
 //* =========================================================================
 MUNIN_EXPORT
 std::shared_ptr<status_bar> make_status_bar(animator &anim);
+
+//* =========================================================================
+/// \brief Create a status bar following a non-null terminalpp::string model.
+//* =========================================================================
+MUNIN_EXPORT
+std::shared_ptr<status_bar> make_status_bar_from_model(
+    animator &anim, std::shared_ptr<model<terminalpp::string> const> source);
 
 }  // namespace munin

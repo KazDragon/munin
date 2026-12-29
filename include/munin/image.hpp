@@ -1,12 +1,15 @@
 #pragma once
 
 #include "munin/basic_component.hpp"
+#include "munin/model.hpp"
 
 #include <terminalpp/string.hpp>
 
 #include <vector>
 
 namespace munin {
+
+using image_content = std::vector<terminalpp::string>;
 
 //* =========================================================================
 /// \brief A class that models a box that is always filled with a centred
@@ -67,6 +70,10 @@ public:
     void set_can_receive_focus(bool can_receive_focus);
 
 protected:
+    /// \brief Follow multiline image_content. An empty line alone clears the
+    /// image.
+    void do_set_model(std::shared_ptr<model_base const> source) override;
+
     //* =====================================================================
     /// \brief Returns true if it is allowed for the component to receive
     /// focus, false otherwise.  This is used by the focus functions of
@@ -103,6 +110,7 @@ protected:
     [[nodiscard]] nlohmann::json do_to_json() const override;
 
 private:
+    void content_changed();
     struct impl;
     std::unique_ptr<impl> pimpl_;
 };
@@ -129,5 +137,12 @@ std::shared_ptr<image> make_image(
 MUNIN_EXPORT
 std::shared_ptr<image> make_image(
     std::vector<terminalpp::string> content, terminalpp::element fill = ' ');
+
+//* =========================================================================
+/// \brief Create a image following a non-null image_content model.
+//* =========================================================================
+MUNIN_EXPORT
+std::shared_ptr<image> make_image_from_model(
+    std::shared_ptr<model<image_content> const> source);
 
 }  // namespace munin

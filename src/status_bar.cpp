@@ -1,5 +1,8 @@
 #include "munin/status_bar.hpp"
 
+#include "munin/constant_model.hpp"
+#include "munin/detail/model_binding.hpp"
+
 #include <munin/animator.hpp>
 #include <munin/render_surface.hpp>
 #include <terminalpp/algorithm/for_each_in_region.hpp>
@@ -25,19 +28,25 @@ constexpr auto characters_per_marquee_frame = 2;
 // ==========================================================================
 struct status_bar::impl
 {
-    explicit impl(animator &anim) : animator_(anim)
+    impl(status_bar &owner, animator &anim)
+      : animator_(anim),
+        message_(make_constant_model(terminalpp::string{}), [&owner] {
+            owner.message_changed();
+        })
     {
     }
 
     animator &animator_;
-    terminalpp::string message_;
+    detail::model_binding<terminalpp::string> message_;
+    terminalpp::extent previous_size_{};
     std::optional<std::chrono::steady_clock::time_point> marquee_start_time_;
 };
 
 // ==========================================================================
 // CONSTRUCTOR
 // ==========================================================================
-status_bar::status_bar(animator &anim) : pimpl_(std::make_unique<impl>(anim))
+status_bar::status_bar(animator &anim)
+  : pimpl_(std::make_unique<impl>(*this, anim))
 {
 }
 
@@ -51,17 +60,28 @@ status_bar::~status_bar() = default;
 // ==========================================================================
 void status_bar::set_message(terminalpp::string const &message)
 {
-    auto const previous_size = get_preferred_size();
-    pimpl_->message_ = message;
+    set_model(make_constant_model(message));
+}
 
-    // Reset the marquee start time as an indication that it should start on
-    // on the next draw cycle.
-    pimpl_->marquee_start_time_ = std::nullopt;
+// ==========================================================================
+// DO_SET_MODEL
+// ==========================================================================
+void status_bar::do_set_model(std::shared_ptr<model_base const> source)
+{
+    pimpl_->previous_size_ = get_preferred_size();
+    pimpl_->message_.bind(std::move(source));
+}
 
-    if (get_preferred_size() != previous_size)
-    {
+// ==========================================================================
+// MESSAGE_CHANGED
+// ==========================================================================
+void status_bar::message_changed()
+{
+    // Equal publications also restart the delay from the next draw.
+    pimpl_->marquee_start_time_.reset();
+    auto const next = get_preferred_size();
+    if (std::exchange(pimpl_->previous_size_, next) != next)
         on_preferred_size_changed();
-    }
     on_redraw({
         {{}, get_size()}
     });
@@ -72,11 +92,11 @@ void status_bar::set_message(terminalpp::string const &message)
 // ==========================================================================
 terminalpp::extent status_bar::do_get_preferred_size() const
 {
-    return pimpl_->message_.empty()
+    auto message = pimpl_->message_.snapshot();
+    return message->empty()
              ? terminalpp::extent{0, 0}
              : terminalpp::extent{
-                   static_cast<terminalpp::coordinate_type>(
-                       pimpl_->message_.size()),
+                   static_cast<terminalpp::coordinate_type>(message->size()),
                    1};
 }
 
@@ -103,18 +123,19 @@ void status_bar::do_draw(
         is_in_frame_0 ? 0 : ((now - frame_1_time) / marquee_frame_time) + 1;
     auto const character_index = frame_number * characters_per_marquee_frame;
 
+    auto message = pimpl_->message_.snapshot();
     auto const message_width =
-        static_cast<terminalpp::coordinate_type>(pimpl_->message_.size());
+        static_cast<terminalpp::coordinate_type>(message->size());
 
     terminalpp::for_each_in_region(
         surface,
         region,
-        [this, character_index, message_width](
+        [&message, character_index, message_width](
             terminalpp::element &elem,
             terminalpp::coordinate_type column,  // NOLINT
             terminalpp::coordinate_type row) {
             elem = (character_index + column) < message_width
-                     ? pimpl_->message_[character_index + column]
+                     ? (*message)[character_index + column]
                      : ' ';
         });
 
@@ -140,7 +161,7 @@ nlohmann::json status_bar::do_to_json() const
     ])"_json;
 
     auto json = basic_component::do_to_json().patch(patch);
-    json["name"] = terminalpp::to_string(pimpl_->message_);
+    json["name"] = terminalpp::to_string(*pimpl_->message_.snapshot());
 
     return json;
 }
@@ -151,6 +172,15 @@ nlohmann::json status_bar::do_to_json() const
 std::shared_ptr<status_bar> make_status_bar(animator &anim)
 {
     return std::make_shared<status_bar>(anim);
+}
+
+// ==========================================================================
+// MAKE_STATUS_BAR_FROM_MODEL
+// ==========================================================================
+std::shared_ptr<status_bar> make_status_bar_from_model(
+    animator &anim, std::shared_ptr<model<terminalpp::string> const> source)
+{
+    return make_status_bar(anim) | with_model(std::move(source));
 }
 
 }  // namespace munin

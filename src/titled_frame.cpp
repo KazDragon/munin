@@ -1,7 +1,9 @@
 #include "munin/titled_frame.hpp"
 
 #include "munin/compass_layout.hpp"
+#include "munin/constant_model.hpp"
 #include "munin/detail/adaptive_fill.hpp"
+#include "munin/detail/model_binding.hpp"
 #include "munin/image.hpp"
 #include "munin/view.hpp"
 
@@ -17,7 +19,18 @@ struct titled_frame::impl
     // ======================================================================
     // CONSTRUCTOR
     // ======================================================================
-    explicit impl(titled_frame &self) : self_(self)
+    impl(titled_frame &self, terminalpp::string const &title)
+      : self_(self),
+        title_(make_image(title)),
+        title_text_(make_constant_model(title), [this] {
+            title_->set_content(*title_text_.snapshot());
+            // A shorter title exposes beam cells outside the resized image.
+            auto const size = self_.get_size();
+            if (size.width_ > 0 && size.height_ > 0)
+                self_.on_redraw({
+                    {{}, {size.width_, 1}}
+                });
+        })
     {
     }
 
@@ -60,8 +73,8 @@ struct titled_frame::impl
     }
 
     titled_frame &self_;
-    terminalpp::string title_text_;
     std::shared_ptr<image> title_;
+    detail::model_binding<terminalpp::string> title_text_;
     terminalpp::attribute current_attribute_;
 };
 
@@ -69,11 +82,8 @@ struct titled_frame::impl
 // CONSTRUCTOR
 // ==========================================================================
 titled_frame::titled_frame(terminalpp::string const &title)
-  : pimpl_(std::make_unique<impl>(*this))
+  : pimpl_(std::make_unique<impl>(*this, title))
 {
-    pimpl_->title_text_ = title;
-    pimpl_->title_ = make_image(pimpl_->title_text_);
-
     auto &attr = pimpl_->current_attribute_;
 
     auto title_piece = view(
@@ -133,6 +143,14 @@ titled_frame::titled_frame(terminalpp::string const &title)
 titled_frame::~titled_frame() = default;
 
 // ==========================================================================
+// DO_SET_MODEL
+// ==========================================================================
+void titled_frame::do_set_model(std::shared_ptr<model_base const> source)
+{
+    pimpl_->title_text_.bind(std::move(source));
+}
+
+// ==========================================================================
 // NORTH_BORDER_HEIGHT
 // ==========================================================================
 terminalpp::coordinate_type titled_frame::north_border_height() const
@@ -174,7 +192,7 @@ nlohmann::json titled_frame::do_to_json() const
     ])"_json;
 
     auto json = composite_component::do_to_json().patch(patch);
-    json["title"] = to_string(pimpl_->title_text_);
+    json["title"] = to_string(*pimpl_->title_text_.snapshot());
 
     return json;
 }
@@ -206,6 +224,15 @@ std::shared_ptr<titled_frame> make_titled_frame(
     auto frame = make_titled_frame(title);
     frame->highlight_on_focus(associated_component);
     return frame;
+}
+
+// ==========================================================================
+// MAKE_TITLED_FRAME_FROM_MODEL
+// ==========================================================================
+std::shared_ptr<titled_frame> make_titled_frame_from_model(
+    std::shared_ptr<model<terminalpp::string> const> source)
+{
+    return make_titled_frame("") | with_model(std::move(source));
 }
 
 }  // namespace munin

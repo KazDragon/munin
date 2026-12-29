@@ -1,6 +1,9 @@
 #include "munin/vertical_scrollbar.hpp"
 
+#include "munin/constant_model.hpp"
 #include "munin/detail/border_glyphs.hpp"
+#include "munin/detail/model_binding.hpp"
+#include "munin/detail/slider.hpp"
 #include "munin/render_surface.hpp"
 
 #include <terminalpp/algorithm/for_each_in_region.hpp>
@@ -29,10 +32,23 @@ struct vertical_scrollbar::impl
         terminalpp::coordinate_type y_position,  // NOLINT
         terminalpp::coordinate_type height)
     {
-        // scroll_pane forwards the viewport anchor origin and its maximum
-        // vertical extent here, not a count of addressable positions.
-        viewport_basis_y_position_ = y_position;
-        viewport_total_height_ = height;
+        // Legacy callers supply a maximum, with no visible span.
+        range_.bind(make_constant_model(range_state{y_position, 0, height}));
+    }
+
+    // ======================================================================
+    // SET_RANGE
+    // ======================================================================
+    void set_range(std::shared_ptr<bounded_range> range)
+    {
+        range_.bind(std::move(range));
+    }
+
+    // ======================================================================
+    // REFRESH
+    // ======================================================================
+    void refresh()
+    {
         calculate_slider_position(self_.get_size().height_);
 
         self_.on_redraw({
@@ -127,35 +143,8 @@ struct vertical_scrollbar::impl
     void calculate_slider_position(
         terminalpp::coordinate_type const scrollbar_height)
     {
-        if (viewport_total_height_ == 0)
-        {
-            slider_position_ = std::nullopt;
-        }
-        else
-        {
-            // The viewport contract publishes the maximum anchor origin.
-            // That means the terminal endpoints are 0 and
-            // viewport_total_height_.
-            if (viewport_basis_y_position_ == 0)
-            {
-                slider_position_ = 0;
-            }
-            else if (viewport_basis_y_position_ == viewport_total_height_)
-            {
-                slider_position_ = scrollbar_height - 1;
-            }
-            else
-            {
-                auto const slider_positions = scrollbar_height - 2;
-                auto const viewport_basis_positions =
-                    viewport_total_height_ - 1;
-
-                slider_position_ =
-                    1
-                    + (((viewport_basis_y_position_ - 1) * slider_positions)
-                       / viewport_basis_positions);
-            }
-        }
+        slider_position_ =
+            detail::slider_position(*range_.snapshot(), scrollbar_height);
     }
 
 private:
@@ -202,8 +191,8 @@ private:
     terminalpp::attribute highlight_attribute_;
     bool associated_component_has_focus_ = false;
 
-    terminalpp::coordinate_type viewport_basis_y_position_ = 0;
-    terminalpp::coordinate_type viewport_total_height_ = 0;
+    detail::model_binding<range_state> range_{
+        make_constant_model(range_state{}), [this] { refresh(); }};
     std::optional<terminalpp::coordinate_type> slider_position_;
 };
 
@@ -319,4 +308,13 @@ std::shared_ptr<vertical_scrollbar> make_vertical_scrollbar()
     return std::make_shared<vertical_scrollbar>();
 }
 
+void vertical_scrollbar::set_range(std::shared_ptr<bounded_range> range)
+{
+    pimpl_->set_range(std::move(range));
+}
+std::shared_ptr<vertical_scrollbar> make_vertical_scrollbar_with_range(
+    std::shared_ptr<bounded_range> range)
+{
+    return make_vertical_scrollbar() | with_range{std::move(range)};
+}
 }  // namespace munin

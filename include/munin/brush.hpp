@@ -1,12 +1,15 @@
 #pragma once
 
 #include "munin/basic_component.hpp"
+#include "munin/detail/model_binding.hpp"
 
 #include <terminalpp/string.hpp>
 
 #include <vector>
 
 namespace munin {
+
+using brush_pattern = std::vector<terminalpp::string>;
 
 //* =========================================================================
 /// \brief A class that models a box that is always completely filled with
@@ -50,6 +53,9 @@ public:
     void set_pattern(std::vector<terminalpp::string> const &pattern);
 
 protected:
+    /// \brief Follow a brush_pattern until a setter replaces it.
+    void do_set_model(std::shared_ptr<model_base const> source) override;
+
     //* =====================================================================
     /// \brief Returns true if it is allowed for the component to receive
     /// focus, false otherwise.  This is used by the focus functions of
@@ -86,7 +92,8 @@ protected:
     [[nodiscard]] nlohmann::json do_to_json() const override;
 
 private:
-    std::vector<terminalpp::string> pattern_;
+    void pattern_changed();
+    detail::model_binding<brush_pattern> pattern_;
 };
 
 //* =========================================================================
@@ -108,5 +115,10 @@ std::shared_ptr<brush> make_brush(terminalpp::string pattern);
 //* =========================================================================
 MUNIN_EXPORT
 std::shared_ptr<brush> make_brush(std::vector<terminalpp::string> pattern);
+
+/// \brief Create a brush following a non-null model.
+MUNIN_EXPORT
+std::shared_ptr<brush> make_brush_from_model(
+    std::shared_ptr<model<brush_pattern> const> source);
 
 }  // namespace munin

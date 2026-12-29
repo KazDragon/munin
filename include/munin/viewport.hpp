@@ -1,6 +1,7 @@
 #pragma once
 
 #include "munin/basic_component.hpp"
+#include "munin/bounded_range.hpp"
 
 namespace munin {
 
@@ -11,6 +12,27 @@ namespace munin {
 class MUNIN_EXPORT viewport : public basic_component
 {
 public:
+    /// Preserve a source passage across layout changes. Only explicit range
+    /// movement changes the request. resolve() may return an unclamped offset.
+    struct vertical_anchor
+    {
+        virtual ~vertical_anchor() = default;
+        virtual void remember(terminalpp::coordinate_type offset) = 0;
+        [[nodiscard]] virtual terminalpp::coordinate_type resolve() const = 0;
+    };
+    /// Use preferred content height (excluding padding) and a logical anchor.
+    /// Pass nullptr to resume ordinary cursor and range tracking.
+    void set_vertical_anchor(std::unique_ptr<vertical_anchor> anchor);
+    /// Access this view's vertical scrolling state.
+    [[nodiscard]] std::shared_ptr<bounded_range> get_vertical_range() const;
+    /// Replace the vertical binding and synchronise immediately.
+    void set_vertical_range(std::shared_ptr<bounded_range> range);
+
+    /// Access this view's horizontal scrolling state.
+    [[nodiscard]] std::shared_ptr<bounded_range> get_horizontal_range() const;
+    /// Replace the horizontal binding and synchronise immediately.
+    void set_horizontal_range(std::shared_ptr<bounded_range> range);
+
     //* =====================================================================
     /// \brief Defines a strategy by which a tracked component is allowed
     /// to grow.
@@ -196,4 +218,9 @@ std::shared_ptr<viewport> make_viewport(
     std::shared_ptr<component> tracked_component,
     std::unique_ptr<viewport::resize_strategy> strategy);
 
+/// Create a viewport with explicit horizontal and vertical ranges.
+MUNIN_EXPORT std::shared_ptr<viewport> make_viewport_with_ranges(
+    std::shared_ptr<component> content,
+    std::shared_ptr<bounded_range> horizontal,
+    std::shared_ptr<bounded_range> vertical);
 }  // namespace munin

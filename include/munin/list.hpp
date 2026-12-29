@@ -1,4 +1,6 @@
+#pragma once
 #include "munin/basic_component.hpp"
+#include "munin/value_model.hpp"
 
 #include <terminalpp/string.hpp>
 
@@ -45,6 +47,18 @@ public:
     /// selected item has changed.
     //* =====================================================================
     boost::signals2::signal<void()> on_item_changed;
+
+    //* =====================================================================
+    /// \brief Share selection requests through a non-null writable model.
+    /// Each list keeps a valid index, clamps past the end and clears on
+    /// empty data or negative requests. Growing does not restore lost rows.
+    /// Only select_item writes to the model, including repeated selections.
+    //* =====================================================================
+    void set_selection_model(
+        std::shared_ptr<value_model<std::optional<int>>> source);
+
+protected:
+    void do_set_model(std::shared_ptr<model_base const> source) override;
 
 private:
     //* =====================================================================
@@ -94,5 +108,27 @@ private:
 //* =========================================================================
 MUNIN_EXPORT
 std::shared_ptr<list> make_list();
+
+//* =========================================================================
+/// \brief Create a list following a non-null items model.
+//* =========================================================================
+MUNIN_EXPORT
+std::shared_ptr<list> make_list_from_model(
+    std::shared_ptr<model<std::vector<terminalpp::string>> const> source);
+
+/// \brief Bind selection while preserving the concrete list pointer.
+struct with_selection_model
+{
+    template <typename ComponentType>
+    friend std::shared_ptr<ComponentType> operator|(
+        std::shared_ptr<ComponentType> const &component,
+        with_selection_model const &binding)
+    {
+        component->set_selection_model(binding.source_);
+        return component;
+    }
+
+    std::shared_ptr<value_model<std::optional<int>>> source_;
+};
 
 }  // namespace munin

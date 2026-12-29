@@ -3,10 +3,28 @@
 #include "munin/event_context.hpp"
 #include "munin/render_surface.hpp"
 
+#include <stdexcept>
 #include <utility>
 #include <cassert>
 
 namespace munin {
+
+// ==========================================================================
+// SET_MODEL
+// ==========================================================================
+void component::set_model(std::shared_ptr<model_base const> source)
+{
+    if (!source) throw std::invalid_argument("Cannot bind a null model");
+    do_set_model(std::move(source));
+}
+
+// ==========================================================================
+// DO_SET_MODEL
+// ==========================================================================
+void component::do_set_model(std::shared_ptr<model_base const>)
+{
+    throw std::invalid_argument("Component has no primary model role");
+}
 
 // ==========================================================================
 // SET_POSITION
