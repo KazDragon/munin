@@ -1,43 +1,28 @@
 #pragma once
 
 #include "munin/basic_component.hpp"
-#include "munin/text_document.hpp"
 
 #include <terminalpp/string.hpp>
 
-#include <concepts>
-
 namespace munin {
-class text_document;
 
 //* =========================================================================
 /// \brief A component that represents a horizontally-scrolling editable
 /// text area.
 //* =========================================================================
-class MUNIN_EXPORT line_edit : public basic_component
+class MUNIN_EXPORT edit : public basic_component
 {
 public:
     using text_index = std::int32_t;
     //* =====================================================================
     /// \brief Constructor
     //* =====================================================================
-protected:
-    explicit line_edit(std::size_t limit, bool secret);
-    terminalpp::string value() const;
-    void replace_text(terminalpp::string const &text);
-
-public:
-    /// True until each excess character is undone or the field is cleared.
-    [[nodiscard]] bool overflowed() const;
-    /// Detach to a private empty value with the current limit.
-    void clear();
-    boost::signals2::signal<void()> on_text_changed;
-    boost::signals2::signal<void()> on_accept;
+    edit();
 
     //* =====================================================================
     /// \brief Destructor
     //* =====================================================================
-    ~line_edit() override;
+    ~edit() override;
 
     //* =====================================================================
     /// \brief Sets the text caret position
@@ -53,6 +38,16 @@ public:
     /// \brief Returns the length of the text.
     //* =====================================================================
     [[nodiscard]] text_index get_length() const;
+
+    //* =====================================================================
+    /// \brief Returns the total text content of the edit.
+    //* =====================================================================
+    [[nodiscard]] terminalpp::string get_text() const;
+
+    //* =====================================================================
+    /// \brief Sets the content of the edit.
+    //* =====================================================================
+    void set_text(terminalpp::string const &content);
 
     //* =====================================================================
     /// \brief Inserts the given text at the current cursor position, moving
@@ -119,38 +114,10 @@ private:
     //* =====================================================================
     [[nodiscard]] nlohmann::json do_to_json() const override;
 
-    friend class edit;
     struct impl;
     std::unique_ptr<impl> pimpl_;
 };
 
-class MUNIN_EXPORT edit : public line_edit
-{
-public:
-    edit();
-    /// A positive limit enables scrolling and tracks input beyond the limit.
-    /// A zero limit preserves the original unbounded, clipped editor.
-    explicit edit(std::size_t limit);
-    [[nodiscard]] terminalpp::string get_text() const;
-    /// Replace only this editor's binding with private writable text.
-    void set_text(terminalpp::string const &text);
-    /// Adopt a non-null document and its limit. Edits write through.
-    void set_text_document(std::shared_ptr<text_document> document);
-};
-/// Create an editor following a writable document.
-MUNIN_EXPORT std::shared_ptr<edit> make_edit_from_document(
-    std::shared_ptr<text_document> document);
-class MUNIN_EXPORT password_edit final : public line_edit
-{
-public:
-    explicit password_edit(std::size_t limit);
-    /// Transfer the secret and clear the field. Excess input returns an
-    /// empty result and leaves the field available for correction.
-    [[nodiscard]] terminalpp::string take_secret();
-};
-MUNIN_EXPORT std::shared_ptr<password_edit> make_password_edit(
-    std::size_t limit);
-MUNIN_EXPORT std::shared_ptr<edit> make_edit(std::size_t limit);
 //* =========================================================================
 /// \brief Returns a newly created empty edit box.
 //* =========================================================================

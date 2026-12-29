@@ -13,7 +13,7 @@ Check the Munin version the application actually builds against. Read the releva
 
 Sketch the component tree, including who receives spare space, what scrolls, and what remains visible on a small terminal. Choose the simplest technique that satisfies the behaviour.
 
-1. Configure a standard control. Check `make_edit`, `make_password_edit`, `make_list`, `make_button` and `make_text_area` before implementing equivalents.
+1. Configure a standard control. Check `make_edit`, `make_list`, `make_button` and `make_text_area` before implementing equivalents.
 2. Compose controls with `munin::view`, layouts and decorators. Look for `rows`, `centred`, `padded` and `spacer` for forms. Let frames own decoration and scroll panes own viewport behaviour.
 3. Wrap a control in a composite to add behaviour or present a small semantic interface. Keep child controls private where possible.
 4. Override only the missing behaviour on a suitable extensible component. Preserve inherited contracts for focus, size, dispatch and drawing.

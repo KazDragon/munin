@@ -66,24 +66,6 @@ _Avoid_: Flat global focus flag, single-node-only focus model
 The innermost focused **Component** at the end of the current **Focus Path**.
 _Avoid_: Whole focus path, arbitrary highlighted ancestor
 
-**Document**:
-Logical content presented as lines. A **Document** defines what its positions mean and which edits it accepts. Paragraph and table documents present read-only revisions of their bound **Models**.
-
-**Document Layout**:
-The visual lines for one presentation of a **Document** at a particular width. The layout maps positions in the source to visual locations and back. A view can change width without changing the source or another view's layout.
-
-**Document View**:
-One presentation of a **Document**. An editor keeps its own logical caret and uses its **Document Layout** to locate the visible cursor. A reader can instead retain a passage across reflow. A **Viewport** may temporarily clamp the visible interval without changing the requested passage.
-
-**Text Document**:
-Editable text shared independently of editor focus, caret and scrolling. Single-line editors use single-line documents and text areas use multiline documents. A bounded document owns its input limit and counts excess input until corrected or replaced.
-
-**Single-line editor**:
-A focusable **Component** that owns its caret, cursor position and horizontal scrolling. An ordinary editor starts with a private **Text Document** and may bind a shared one. A positive input limit enables horizontal scrolling. Input beyond that limit puts the editor in overflow until the excess has been undone or the field cleared. The application decides how to respond to acceptance and overflow.
-
-**Password editor**:
-A **Single-line editor** whose drawing and **Introspection JSON** expose masks and editing metadata. The application can take the secret through a dedicated operation that clears the editor on success. Its secret stays outside shareable Models. An overflowing password cannot be taken as a truncated value.
-
 ## Relationships
 
 - Every **Automation ID** belongs to exactly one **Component** within the **Component Tree** being inspected
