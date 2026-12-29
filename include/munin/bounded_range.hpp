@@ -5,14 +5,47 @@
 #include <terminalpp/core.hpp>
 
 namespace munin {
-/// One visible interval in content coordinates.
+
+/// \brief A description of the visible portion of some content, along a single axis.
+/// 
+/// Content
+/// ┌──────────────────────────┐
+/// │ Line 0                   │ ─┐
+/// │ Line 1                   │  │ offset = 4
+/// │ Line 2                   │  │
+/// │ Line 3                   │ ─┘
+/// ╔══════════════════════════╗
+/// ║ Line 4                   ║ ─┐
+/// ║ Line 5                   ║  │
+/// ║ Line 6                   ║  │ visible_span = 6
+/// ║ Line 7                   ║  │
+/// ║ Line 8                   ║  │
+/// ║ Line 9                   ║ ─┘
+/// ╚══════════════════════════╝
+/// │ Line 10                  │
+/// │ Line 11                  │
+/// │ ...                      │
+/// │ Line 18                  │
+/// │ Line 19                  │
+/// └──────────────────────────┘
+/// Total extent = 20 
 struct MUNIN_EXPORT range_state
 {
+    /// The offset of the first visible element in the content.
     terminalpp::coordinate_type offset = 0;
+
+    /// The number of visible elements in the content.
     terminalpp::coordinate_type visible_span = 0;
+
+    /// The total number of elements in the content.
     terminalpp::coordinate_type extent = 0;
-    [[nodiscard]] terminalpp::coordinate_type maximum_offset() const;
-    bool operator==(range_state const &) const = default;
+
+    [[nodiscard]] constexpr terminalpp::coordinate_type maximum_offset() const
+    {
+        return std::max(0, extent - visible_span);
+    }
+
+    [[nodiscard]] constexpr friend bool operator==(range_state const &, range_state const &) = default;
 };
 
 /// Writable scrolling geometry on the serial UI context.

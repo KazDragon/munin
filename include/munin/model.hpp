@@ -48,8 +48,16 @@ public:
     }
 
 protected:
+    //* =====================================================================
+    /// \brief Override to return a snapshot of the current value.
+    //* =====================================================================
     [[nodiscard]] virtual snapshot_type do_snapshot() const = 0;
+
+    //* =====================================================================
+    /// \brief Override to subscribe to future publications.
+    //* =====================================================================
     [[nodiscard]] virtual boost::signals2::connection do_observe(
         observer_type observer) const = 0;
 };
+
 }  // namespace munin

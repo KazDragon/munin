@@ -36,11 +36,17 @@ struct vertical_scrollbar::impl
         range_.bind(make_constant_model(range_state{y_position, 0, height}));
     }
 
+    // ======================================================================
+    // SET_RANGE
+    // ======================================================================
     void set_range(std::shared_ptr<bounded_range> range)
     {
         range_.bind(std::move(range));
     }
 
+    // ======================================================================
+    // REFRESH
+    // ======================================================================
     void refresh()
     {
         calculate_slider_position(self_.get_size().height_);

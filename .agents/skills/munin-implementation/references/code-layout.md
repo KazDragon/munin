@@ -40,3 +40,7 @@ std::shared_ptr<button> make_button(terminalpp::string const &text)
 ```
 
 Use four spaces, 80 columns, east const and right-bound pointers and references (`component const &child`). Keep namespace braces on the same line and function, class and control braces on the next. Indent constructor initialisers by two spaces. Follow `.clang-format` for wrapping and alignment. Preserve intentional visual alignment in test data.
+
+Prefer to minimize the number of entities exposed in the header file.  Use the pimpl idiom for classes with complex private members.
+
+If a consumer of the class would likely use a dependency that could be foward-declared in the header, prefer to provide it via a #include instead.

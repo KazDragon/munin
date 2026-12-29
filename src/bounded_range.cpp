@@ -30,11 +30,6 @@ class local_range final : public bounded_range
 };
 }  // namespace
 
-terminalpp::coordinate_type range_state::maximum_offset() const
-{
-    return std::max(0, extent - visible_span);
-}
-
 bool bounded_range::install(range_state state)
 {
     if (state.extent < 0 || state.visible_span < 0)

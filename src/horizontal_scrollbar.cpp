@@ -36,11 +36,17 @@ struct horizontal_scrollbar::impl
         range_.bind(make_constant_model(range_state{x_position, 0, width}));
     }
 
+    // ======================================================================
+    // SET_RANGE
+    // ======================================================================
     void set_range(std::shared_ptr<bounded_range> range)
     {
         range_.bind(std::move(range));
     }
 
+    // ======================================================================
+    // REFRESH
+    // ======================================================================
     void refresh()
     {
         calculate_slider_position(self_.get_size().width_);
